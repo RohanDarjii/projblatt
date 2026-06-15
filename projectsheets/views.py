@@ -15,6 +15,7 @@ from datetime import timedelta
 from collections import defaultdict
 import json
 from .countries import ALL_COUNTRIES
+from django.utils.text import slugify
 
 @login_required(login_url='home')
 def serve_project_image(request, image_id):
@@ -273,18 +274,35 @@ def edit_project_sheet(request, pk):
 def view_project_pdf(request, pk):
     project = get_object_or_404(ProjectSheet, pk=pk)
     
-    try:
-        # Check permission - only users with view_projectsheet permission can export
-        if not request.user.has_perm('projectsheets.view_projectsheet'):
-            raise PermissionDenied("You don't have permission to export this project.")
+    try:        
+        # Generate PDF content using the utility function
+        pdf_content = PDFGenerator.generate_pdf(project, include_images=True)
+        safe_title = slugify(project.project_title)[:50]  # Limit filename length
+
+        # Create HTTP response with PDF content
+        response = HttpResponse(pdf_content, content_type='application/pdf')
+        filename = f'{safe_title}.pdf'
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
         
+        return response
+    
+    except Exception as e:
+        print(f"Error generating PDF: {e}")
+        return HttpResponse("An error occurred while generating the PDF.", status=500)
+
+@login_required(login_url='home')
+def export_project_pdf(request, pk):
+    project = get_object_or_404(ProjectSheet, pk=pk)
+    
+    try:
         # Generate PDF content using the utility function
         pdf_content = PDFGenerator.generate_pdf(project, include_images=True)
 
         # Create HTTP response with PDF content
         response = HttpResponse(pdf_content, content_type='application/pdf')
-        filename = f'project_{project.project_title}.pdf'
-        response['Content-Disposition'] = f'inline; filename="{filename}"'
+        safe_title = slugify(project.project_title)[:50]  # Limit filename length
+        filename = f'{safe_title}.pdf'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
         
         return response
     
@@ -500,6 +518,25 @@ def dashboard(request):
     for country in ProjectSheet.objects.values('country').annotate(count=Count('id')).order_by('-count'):
         country_name = country['country']
         country_data[country_name] = country['count']
+
+    avg_staff = (ProjectSheet.objects.aggregate(
+                        avg_staff=Avg('staff_total')
+                    )['avg_staff']
+                    or 0
+                )
+    avg_staff = round(avg_staff)
+
+    avg_man_months = (
+    ProjectSheet.objects.aggregate(
+        avg_mm=Avg('man_months_total')
+    )['avg_mm']
+    or 0
+)
+
+    avg_man_months = round(avg_man_months)
+
+    years = avg_man_months // 12
+    months = avg_man_months % 12
     
     # ===== JSON SERIALIZATION FOR CHARTS =====
     # Convert all chart data to JSON strings for safe template rendering
@@ -525,7 +562,11 @@ def dashboard(request):
         "projects_missing_descriptions": projects_missing_descriptions,
         "avg_images_per_project": avg_images_per_project,
         "data_quality_score": data_quality_score,
-        
+        "avg_staff": avg_staff,
+        "avg_man_months": avg_man_months,
+        "years": years,
+        "months": months,
+
         # Chart data (JSON strings)
         "chart_data": chart_data_json,
         
@@ -540,7 +581,8 @@ def dashboard(request):
         "projects_missing_images_list": projects_missing_images_list,
         "projects_missing_descriptions_list": projects_missing_descriptions_list,
         "projects_missing_client_info": projects_missing_client_info,
-        
+        "avg_staff": avg_staff,
+        "avg_man_months": avg_man_months,
         # Additional charts
         "top_countries": top_countries_list,
         "top_clients": top_clients_list,

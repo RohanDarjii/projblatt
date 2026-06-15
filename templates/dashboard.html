@@ -86,6 +86,32 @@
                 </div>
             </div>
 
+            <div class="kpi-card kpi-card-success">
+                <div class="kpi-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3 class="kpi-label">Avg Staff per Project</h3>
+                    <p class="kpi-value">{{ avg_staff }}</p>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card-info">
+                <div class="kpi-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3 class="kpi-label">Avg Man-Months per Project</h3>
+                    <p class="kpi-value">{{ avg_man_months }}({{ years }}y {{ months }}m)</p>
+                </div>
+            </div>
+
             <!-- Avg Images per Project -->
             <div class="kpi-card kpi-card-success">
                 <div class="kpi-icon">
@@ -176,6 +202,16 @@
                 </div>
             </div>
 
+            <!-- Top 10 Clients -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Top 10 Clients</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="topClientsChart"></canvas>
+                </div>
+            </div>
+
             <!-- Projects by Year (Line Chart) -->
             <div class="chart-card chart-card-full">
                 <div class="chart-header">
@@ -193,26 +229,6 @@
                 </div>
                 <div class="chart-container">
                     <canvas id="revenueByYearChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Top 10 Countries -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">Top 10 Countries</h3>
-                </div>
-                <div class="chart-container">
-                    <canvas id="topCountriesChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Top 10 Clients -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">Top 10 Clients</h3>
-                </div>
-                <div class="chart-container">
-                    <canvas id="topClientsChart"></canvas>
                 </div>
             </div>
 
