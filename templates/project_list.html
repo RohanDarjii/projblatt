@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Project Sheets{% endblock %}
+{% block title %}Projektblätter{% endblock %}
 
 {% block content %}
 
 <div class="container">
 
-    <h2>Project Sheets</h2>
+    <h2>Projektblätter</h2>
 
     <!-- 🔍 LIVE SEARCH INPUT (full width) -->
     <div class="live-search-container">
         <input
             type="text"
             id="live-search-input"
-            placeholder="🔍 Live Search: Project No., Title, Country, Location..."
+            placeholder="🔍 Live-Suche: Projektnummer, Projekttitel, Land oder Standort..."
             class="live-search-input"
             autocomplete="off"
             data-search-url="{% url 'search_projects_ajax' %}"
@@ -28,7 +28,7 @@
 
             <!-- Country Filter -->
             <select name="country" class="filter-select">
-                <option value="">All Countries</option>
+                <option value="">Alle Länder</option>
                 {% for c in countries %}
                     <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>
                         {{ c }}
@@ -38,7 +38,7 @@
 
             <!-- Language Filter -->
             <select name="language" class="filter-select">
-                <option value="">All Languages</option>
+                <option value="">Alle Sprachen</option>
                 {% for code, name in languages %}
                     <option value="{{ code }}" {% if code == selected_language %}selected{% endif %}>
                         {{ name }}
@@ -46,8 +46,8 @@
                 {% endfor %}
             </select>
 
-            <button type="submit">Filter</button>
-            <a href="{% url 'project_list' %}">Reset</a>
+            <button type="submit">Filtern</button>
+            <a href="{% url 'project_list' %}">Zurücksetzen</a>
         </div>
     </form>
 
@@ -55,14 +55,14 @@
     <table class="project-table">
         <thead>
             <tr>
-                <th>Project No.</th>
-                <th>Project Title</th>
-                <th>Country</th>
-                <th>Location</th>
-                <th>Language</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Images</th>
+                <th>Projektnummer</th>
+                <th>Projekttitel</th>
+                <th>Land</th>
+                <th>Standort</th>
+                <th>Sprache</th>
+                <th>Startdatum</th>
+                <th>Enddatum</th>
+                <th>Bilder</th>
             </tr>
         </thead>
         <tbody id="projects-tbody">
@@ -83,7 +83,7 @@
                 </tr>
             {% empty %}
                 <tr class="empty-row" id="empty-row">
-                    <td colspan="8">No projects found</td>
+                    <td colspan="8">Keine Projekte gefunden</td>
                 </tr>
             {% endfor %}
         </tbody>
@@ -100,11 +100,11 @@
                     {% if projects.has_previous %}
                         <li class="pagination-item">
                             <a href="?page=1{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="First page">« First</a>
+                               class="pagination-link" title="First page">« Erste</a>
                         </li>
                         <li class="pagination-item">
                             <a href="?page={{ projects.previous_page_number }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Previous page">‹ Previous</a>
+                               class="pagination-link" title="Previous page">‹ Vorherige</a>
                         </li>
                     {% endif %}
 
@@ -126,18 +126,18 @@
                     {% if projects.has_next %}
                         <li class="pagination-item">
                             <a href="?page={{ projects.next_page_number }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Next page">Next ›</a>
+                               class="pagination-link" title="Next page">Nächste ›</a>
                         </li>
                         <li class="pagination-item">
                             <a href="?page={{ projects.paginator.num_pages }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Last page">Last »</a>
+                               class="pagination-link" title="Last page">Letzte »</a>
                         </li>
                     {% endif %}
                 </ul>
             </nav>
             <p class="pagination-info">
-                Page {{ projects.number }} of {{ projects.paginator.num_pages }}
-                (Total: {{ projects.paginator.count }} projects)
+                Seite {{ projects.number }} von {{ projects.paginator.num_pages }}
+                (Gesamt: {{ projects.paginator.count }} Projekte)
             </p>
             {% endif %}
         </div>
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .catch(error => {
                 console.error('Search error:', error);
-                projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Error performing search: ' + error.message + '</td></tr>';
+                projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Fehler bei der Suche: ' + error.message + '</td></tr>';
                 paginationList.innerHTML = '';
                 paginationInfo.textContent = '';
             });
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateTable(results, query) {
         if (results.length === 0) {
-            projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">No projects match your search</td></tr>';
+            projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Keine Projekte entsprechen Ihrer Suche.</td></tr>';
             return;
         }
 
@@ -311,8 +311,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateResultsCount(count) {
-        const countText = count === 1 ? '1 result' : `${count} results`;
-        resultsCountSpan.textContent = `• ${countText} found`;
+        const countText = count === 1 ? '1 Ergebnis' : `${count} Ergebnisse`;
+        resultsCountSpan.textContent = `• ${countText} gefunden`;
     }
 
     function highlightMatch(text, query) {
