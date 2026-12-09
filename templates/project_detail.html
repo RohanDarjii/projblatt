@@ -177,7 +177,7 @@
                 <a href="{% url 'delete_project_sheet' project.id %}" class="pd-btn" style="background-color: #dc3545; color: white;">🗑️ Projekt löschen</a>
                 {% endif %}
                 <a href="#" class="pd-btn pd-btn-disabled" aria-disabled="true">Word exportieren</a>
-                <a href="{% url 'view_project_pdf' project.id %}" class="pd-btn pd-btn-outline">PDF anzeigen</a>
+                <a href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-outline">PDF anzeigen</a>
                 <a href="{% url 'export_project_pdf' project.id %}" class="pd-btn pd-btn-outline">PDF exportieren</a>
                 <a href="{% url 'project_list' %}" class="pd-btn pd-btn-outline">Zurück zur Projektliste</a>
             </section>
