@@ -75,12 +75,8 @@ ul { margin: 5px 0 0 15px; }
         <p>{{ project.task_description|linebreaks }}</p>
         {% endif %}
 
-        {% if project.performance_short %}
-        <div class="section-title">{{ labels.the_services }}</div>
-        <p>{{ project.performance_short|linebreaks }}</p>
-        {% endif %}
-
         {% if project.performance_description %}
+        <div class="section-title">{{ labels.the_services }}</div>
         <p>{{ project.performance_description|linebreaks }}</p>
         {% endif %}
     </div>
