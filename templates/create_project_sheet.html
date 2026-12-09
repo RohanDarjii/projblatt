@@ -1,15 +1,24 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Create Project Sheet{% endblock %}
+
+{% block title %}Projektblatt erstellen{% endblock %}
+
 {% block content %}
 <div class="cps-shell">
+
     <header class="cps-hero">
         <div>
-            <p class="cps-kicker">Project Documentation</p>
-            <h1>Create Project Sheet</h1>
-            <p class="cps-subtitle">Build a complete, publish-ready sheet with timeline, costs, technical values, and project photos in one place.</p>
+            <p class="cps-kicker">Projektdokumentation</p>
+            <h1>Projektblatt erstellen</h1>
+            <p class="cps-subtitle">
+                Erstellen Sie ein vollständiges Projektblatt mit Terminplan,
+                Kosten, technischen Kennwerten und Projektfotos an einem Ort.
+            </p>
         </div>
-        <a href="{% url 'project_list' %}" class="cps-secondary-action">View Existing Sheets</a>
+
+        <a href="{% url 'project_list' %}" class="cps-secondary-action">
+            Projektblätter anzeigen
+        </a>
     </header>
 
     <form method="post" enctype="multipart/form-data" class="cps-form">
@@ -17,202 +26,295 @@
         {{ form.non_field_errors }}
 
         <div class="cps-layout">
+
             <main class="cps-main">
+
+                <!-- DOCUMENT SETTINGS -->
                 <section class="cps-card cps-card-highlight">
                     <div class="cps-card-title-row">
-                        <h2>Document Settings</h2>
-                        <span class="cps-chip">Required</span>
+                        <h2>Dokumenteneinstellungen</h2>
+                        <span class="cps-chip">Pflichtfeld</span>
                     </div>
+
                     <div class="cps-grid cps-grid-2">
                         <div class="cps-field">
-                            <label for="{{ form.language.id_for_label }}">Report Language</label>
+                            <label for="{{ form.language.id_for_label }}">Dokumentsprache</label>
                             {{ form.language }}
-                            <p class="cps-help">Select the target language used for generated project documents.</p>
+
+                            <p class="cps-help">
+                                Wählen Sie die Sprache für die generierten Projektdokumente aus.
+                            </p>
                         </div>
                     </div>
                 </section>
 
+                <!-- GENERAL INFORMATION -->
                 <section class="cps-card">
-                    <h2>General Information</h2>
+
+                    <h2>Allgemeine Informationen</h2>
+
                     <div class="cps-grid cps-grid-2">
+
                         <div class="cps-field">
-                            <label for="{{ form.project_number.id_for_label }}">Project Number</label>
+                            <label for="{{ form.project_number.id_for_label }}">Projektnummer</label>
                             {{ form.project_number }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.heading.id_for_label }}">Heading</label>
+                            <label for="{{ form.heading.id_for_label }}">Überschrift</label>
                             {{ form.heading }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.project_title.id_for_label }}">Project Title</label>
+                            <label for="{{ form.project_title.id_for_label }}">Projekttitel</label>
                             {{ form.project_title }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.country.id_for_label }}">Country</label>
+                            <label for="{{ form.country.id_for_label }}">Land</label>
                             {{ form.country }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.location.id_for_label }}">Location</label>
+                            <label for="{{ form.location.id_for_label }}">Standort</label>
                             {{ form.location }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.client_info.id_for_label }}">Client Details</label>
+                            <label for="{{ form.client_info.id_for_label }}">Auftraggeber</label>
                             {{ form.client_info }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.financier.id_for_label }}">Financier</label>
+                            <label for="{{ form.financier.id_for_label }}">Finanzierung</label>
                             {{ form.financier }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.object_name.id_for_label }}">Object Name</label>
+                            <label for="{{ form.object_name.id_for_label }}">Objektbezeichnung</label>
                             {{ form.object_name }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_short.id_for_label }}">Performance Summary</label>
+                            <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht</label>
                             {{ form.performance_short }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.task_description.id_for_label }}">Task Description</label>
+                            <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung</label>
                             {{ form.task_description }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_description.id_for_label }}">Performance Description</label>
+                            <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung</label>
                             {{ form.performance_description }}
                         </div>
+
                     </div>
                 </section>
 
+                <!-- TIMELINE -->
                 <section class="cps-card">
-                    <h2>Timeline and Financials</h2>
+
+                    <h2>Projektzeitraum und Kosten</h2>
+
                     <div class="cps-subgroup">
-                        <h3>Project Duration</h3>
+
+                        <h3>Projektlaufzeit</h3>
+
                         <div class="cps-grid cps-grid-3">
+
                             <div class="cps-field">
-                                <label for="{{ form.date_from.id_for_label }}">Start Date</label>
+                                <label for="{{ form.date_from.id_for_label }}">Projektbeginn</label>
                                 {{ form.date_from }}
                             </div>
+
                             <div class="cps-field">
-                                <label for="{{ form.date_until.id_for_label }}">End Date</label>
+                                <label for="{{ form.date_until.id_for_label }}">Projektende</label>
                                 {{ form.date_until }}
                             </div>
+
                             <div class="cps-field">
-                                <label for="{{ form.processing_periods_months.id_for_label }}">Duration (Months)</label>
+                                <label for="{{ form.processing_periods_months.id_for_label }}">Dauer (Monate)</label>
                                 {{ form.processing_periods_months }}
                             </div>
+
                         </div>
                     </div>
 
                     <div class="cps-subgroup">
-                        <h3>Fees</h3>
+
+                        <h3>Honorare</h3>
+
                         <div class="cps-grid cps-grid-2">
+
                             <div class="cps-field">
-                                <label for="{{ form.total_fee.id_for_label }}">Total Fee</label>
+                                <label for="{{ form.total_fee.id_for_label }}">Gesamthonorar</label>
                                 {{ form.total_fee }}
                             </div>
+
                             <div class="cps-field">
-                                <label for="{{ form.fee_kocks.id_for_label }}">Kocks Fee</label>
+                                <label for="{{ form.fee_kocks.id_for_label }}">KOCKS-Honorar</label>
                                 {{ form.fee_kocks }}
                             </div>
+
                             <div class="cps-field">
-                                <label for="{{ form.fee_planning.id_for_label }}">Planning Fee</label>
+                                <label for="{{ form.fee_planning.id_for_label }}">Planungshonorar</label>
                                 {{ form.fee_planning }}
                             </div>
+
                             <div class="cps-field">
-                                <label for="{{ form.fee_construction.id_for_label }}">Construction Management Fee</label>
+                                <label for="{{ form.fee_construction.id_for_label }}">Honorar Bauüberwachung</label>
                                 {{ form.fee_construction }}
                             </div>
+
                         </div>
                     </div>
+
                 </section>
 
+                <!-- TECHNICAL -->
                 <section class="cps-card">
-                    <h2>Technical Data and Team</h2>
+
+                    <h2>Technische Daten und Projektteam</h2>
+
                     <div class="cps-grid cps-grid-2">
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_header.id_for_label }}">Technical Headings</label>
+                            <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte</label>
                             {{ form.tech_value_header }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_text.id_for_label }}">Technical Values</label>
+                            <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben</label>
                             {{ form.tech_value_text }}
                         </div>
+
                     </div>
 
                     <div class="cps-grid cps-grid-4">
+
                         <div class="cps-field">
-                            <label for="{{ form.staff_total.id_for_label }}">Total Staff</label>
+                            <label for="{{ form.staff_total.id_for_label }}">Gesamtpersonal</label>
                             {{ form.staff_total }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.staff_kocks.id_for_label }}">Kocks Staff</label>
+                            <label for="{{ form.staff_kocks.id_for_label }}">KOCKS-Mitarbeiter</label>
                             {{ form.staff_kocks }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.man_months_total.id_for_label }}">Total Months</label>
+                            <label for="{{ form.man_months_total.id_for_label }}">Gesamt-Personenmonate</label>
                             {{ form.man_months_total }}
                         </div>
+
                         <div class="cps-field">
-                            <label for="{{ form.man_months_kocks.id_for_label }}">Kocks Months</label>
+                            <label for="{{ form.man_months_kocks.id_for_label }}">KOCKS-Personenmonate</label>
                             {{ form.man_months_kocks }}
                         </div>
+
                     </div>
 
                     <div class="cps-grid cps-grid-2">
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.senior_staff_names.id_for_label }}">Senior Staff</label>
+                            <label for="{{ form.senior_staff_names.id_for_label }}">Projektleitung</label>
                             {{ form.senior_staff_names }}
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.partner_companies.id_for_label }}">Partner Companies</label>
+                            <label for="{{ form.partner_companies.id_for_label }}">Partnerunternehmen</label>
                             {{ form.partner_companies }}
                         </div>
+
                     </div>
+
                 </section>
 
+                <!-- PHOTOS -->
                 <section class="cps-card">
-                    <h2>Photos and Captions</h2>
+
+                    <h2>Fotos und Bildbeschreibungen</h2>
+
                     <div class="cps-alert">
-                        <strong>Upload order is used for placement in generated documents.</strong>
-                        <p>Use one multi-selection upload so image order is preserved from your local file picker.</p>
+                        <strong>Die Reihenfolge der hochgeladenen Bilder wird für die Dokumentenerstellung verwendet.</strong>
+
+                        <p>
+                            Laden Sie alle Bilder gleichzeitig hoch, damit die Reihenfolge erhalten bleibt.
+                        </p>
                     </div>
+
                     <div class="cps-grid cps-grid-2">
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.photos.id_for_label }}">Upload Images</label>
+                            <label for="{{ form.photos.id_for_label }}">Bilder hochladen</label>
                             {{ form.photos }}
-                            <p class="cps-help">You can select multiple files at once. Supported types are image files.</p>
+
+                            <p class="cps-help">
+                                Sie können mehrere Bilder gleichzeitig auswählen.
+                            </p>
                         </div>
+
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.captions.id_for_label }}">Captions</label>
+                            <label for="{{ form.captions.id_for_label }}">Bildbeschreibungen</label>
                             {{ form.captions }}
-                            <p class="cps-help">Add one caption per line if you want to map captions by sequence.</p>
+
+                            <p class="cps-help">
+                                Geben Sie eine Bildbeschreibung pro Zeile ein.
+                            </p>
                         </div>
+
                     </div>
+
                 </section>
 
                 <div class="cps-actions">
-                    <a href="{% url 'project_list' %}" class="cps-btn cps-btn-ghost">Cancel</a>
-                    <button type="submit" class="cps-btn cps-btn-primary">Save Project Sheet</button>
+                    <a href="{% url 'project_list' %}" class="cps-btn cps-btn-ghost">
+                        Abbrechen
+                    </a>
+
+                    <button type="submit" class="cps-btn cps-btn-primary">
+                        Projektblatt speichern
+                    </button>
                 </div>
+
             </main>
 
             <aside class="cps-side">
+
                 <section class="cps-card cps-side-card">
-                    <h3>Completion Checklist</h3>
+
+                    <h3>Checkliste</h3>
+
                     <ul>
-                        <li>Set report language first.</li>
-                        <li>Add project identity and contact details.</li>
-                        <li>Confirm dates and duration match.</li>
-                        <li>Add fee split and team figures.</li>
-                        <li>Upload all images in final order.</li>
+                        <li>Dokumentsprache auswählen.</li>
+                        <li>Projekt- und Kundendaten erfassen.</li>
+                        <li>Projektzeitraum überprüfen.</li>
+                        <li>Honorare und Personaldaten ergänzen.</li>
+                        <li>Alle Bilder in der gewünschten Reihenfolge hochladen.</li>
                     </ul>
+
                 </section>
 
                 <section class="cps-card cps-side-card cps-tone">
-                    <h3>Publishing Tip</h3>
-                    <p>Use concise wording in summary fields and keep technical values structured line-by-line for cleaner exports.</p>
+
+                    <h3>Tipp</h3>
+
+                    <p>
+                        Verwenden Sie kurze und prägnante Formulierungen
+                        in den Zusammenfassungen und strukturieren Sie
+                        technische Angaben zeilenweise für optimale
+                        PDF- und Word-Exporte.
+                    </p>
+
                 </section>
+
             </aside>
+
         </div>
+
     </form>
+
 </div>
 {% endblock %}

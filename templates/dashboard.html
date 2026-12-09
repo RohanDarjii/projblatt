@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Dashboard - Project Manager{% endblock %}
+{% block title %}Dashboard – Projektmanagement{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css">
@@ -14,20 +14,20 @@
     <!-- Header -->
     <div class="dashboard-header">
         <div class="header-content">
-            <h1 class="dashboard-title">Project Dashboard</h1>
-            <p class="dashboard-subtitle">Real-time project metrics and analytics</p>
+            <h1 class="dashboard-title">Projekt-Dashboard</h1>
+            <p class="dashboard-subtitle">Echtzeit-Projekt-Metriken und -Analytics</p>
         </div>
         <div class="header-actions">
             <div class="refresh-indicator">
                 <span class="status-dot"></span>
-                <small>Last updated: Now</small>
+                <small>Zuletzt aktualisiert: Gerade eben</small>
             </div>
         </div>
     </div>
 
     <!-- KPI Cards Section -->
     <div class="kpi-section">
-        <h2 class="section-title">Key Performance Indicators</h2>
+        <h2 class="section-title">Leistungskennzahl</h2>
         <div class="kpi-grid">
             <!-- Total Projects -->
             <div class="kpi-card kpi-card-primary">
@@ -38,7 +38,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Total Projects</h3>
+                    <h3 class="kpi-label">Gesamte Projekte</h3>
                     <p class="kpi-value">{{ total_projects }}</p>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Countries</h3>
+                    <h3 class="kpi-label">Länder</h3>
                     <p class="kpi-value">{{ total_countries }}</p>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Total Images</h3>
+                    <h3 class="kpi-label">Bilder insgesamt</h3>
                     <p class="kpi-value">{{ total_images }}</p>
                 </div>
             </div>
@@ -81,8 +81,34 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Languages</h3>
+                    <h3 class="kpi-label">Verfügbare Sprachen</h3>
                     <p class="kpi-value">{{ languages_available }}</p>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card-success">
+                <div class="kpi-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3 class="kpi-label">Durchschnittliches Personal pro Projekt</h3>
+                    <p class="kpi-value">{{ avg_staff }}</p>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card-info">
+                <div class="kpi-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                </div>
+                <div class="kpi-content">
+                    <h3 class="kpi-label">Durchschnittliche Man-Months pro Projekt</h3>
+                    <p class="kpi-value">{{ avg_man_months }}({{ years }}y {{ months }}m)</p>
                 </div>
             </div>
 
@@ -95,7 +121,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Avg Images/Project</h3>
+                    <h3 class="kpi-label">Durchschnittliche Bilder pro Projekt</h3>
                     <p class="kpi-value">{{ avg_images_per_project }}</p>
                 </div>
             </div>
@@ -109,7 +135,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Missing Images</h3>
+                    <h3 class="kpi-label">Fehlende Bilder</h3>
                     <p class="kpi-value">{{ projects_missing_images }}</p>
                 </div>
             </div>
@@ -123,7 +149,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Missing Descriptions</h3>
+                    <h3 class="kpi-label">Fehlende Beschreibungen</h3>
                     <p class="kpi-value">{{ projects_missing_descriptions }}</p>
                 </div>
             </div>
@@ -139,7 +165,7 @@
                     </svg>
                 </div>
                 <div class="kpi-content">
-                    <h3 class="kpi-label">Quality Score</h3>
+                    <h3 class="kpi-label">Qualitätsbewertung</h3>
                     <div class="quality-score-display">
                         <p class="kpi-value">{{ data_quality_score }}%</p>
                         <div class="quality-bar">
@@ -153,13 +179,13 @@
 
     <!-- Charts Section -->
     <div class="charts-section">
-        <h2 class="section-title">Analytics & Insights</h2>
+        <h2 class="section-title">Analysen und Erkenntnisse</h2>
 
         <div class="charts-grid">
             <!-- Projects by Country (Bar Chart) -->
             <div class="chart-card">
                 <div class="chart-header">
-                    <h3 class="chart-title">Projects by Country (Top 10)</h3>
+                    <h3 class="chart-title">Projekte nach Land (Top 10)</h3>
                 </div>
                 <div class="chart-container">
                     <canvas id="projectsByCountryChart"></canvas>
@@ -169,17 +195,27 @@
             <!-- Language Distribution (Pie Chart) -->
             <div class="chart-card">
                 <div class="chart-header">
-                    <h3 class="chart-title">Language Distribution</h3>
+                    <h3 class="chart-title">Sprachenverteilung</h3>
                 </div>
                 <div class="chart-container">
                     <canvas id="languageDistributionChart"></canvas>
                 </div>
             </div>
 
+            <!-- Top 10 Clients -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Top 10 Kunden</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="topClientsChart"></canvas>
+                </div>
+            </div>
+
             <!-- Projects by Year (Line Chart) -->
             <div class="chart-card chart-card-full">
                 <div class="chart-header">
-                    <h3 class="chart-title">Projects by Year</h3>
+                    <h3 class="chart-title">Projekte nach Jahr</h3>
                 </div>
                 <div class="chart-container">
                     <canvas id="projectsByYearChart"></canvas>
@@ -189,52 +225,32 @@
             <!-- Revenue by Year (Bar Chart) -->
             <div class="chart-card chart-card-full">
                 <div class="chart-header">
-                    <h3 class="chart-title">Revenue by Year (EUR €)</h3>
+                    <h3 class="chart-title">Umsatz nach Jahr (EUR €)</h3>
                 </div>
                 <div class="chart-container">
                     <canvas id="revenueByYearChart"></canvas>
                 </div>
             </div>
 
-            <!-- Top 10 Countries -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">Top 10 Countries</h3>
-                </div>
-                <div class="chart-container">
-                    <canvas id="topCountriesChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Top 10 Clients -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">Top 10 Clients</h3>
-                </div>
-                <div class="chart-container">
-                    <canvas id="topClientsChart"></canvas>
-                </div>
-            </div>
-
             <!-- Projects Created Per Month -->
             <div class="chart-card chart-card-full">
                 <div class="chart-header">
-                    <h3 class="chart-title">Projects Created per Month (Last 12 Months)</h3>
+                    <h3 class="chart-title">Projekte erstellt pro Monat (Letzte 12 Monate)</h3>
                 </div>
                 <div class="chart-container">
                     <canvas id="projectsPerMonthChart"></canvas>
                 </div>
             </div>
 
-            <!-- World Map -->
+            <!-- World Map 
             <div class="chart-card chart-card-full">
                 <div class="chart-header">
-                    <h3 class="chart-title">Global Project Distribution</h3>
+                    <h3 class="chart-title">Globale Projektverteilung</h3>
                 </div>
                 <div class="map-container" id="worldMap"></div>
-            </div>
+            </div> -->
         </div>
-    </div>
+    </div> 
 
     <!-- Data Tables Section -->
     <div class="tables-section">
@@ -242,19 +258,19 @@
             <!-- Latest Projects -->
             <div class="table-card">
                 <div class="table-header">
-                    <h3 class="table-title">Latest Projects (Top 10)</h3>
-                    <a href="{% url 'project_list' %}" class="view-all-link">View All →</a>
+                    <h3 class="table-title">Neueste Projekte (Top 10)</h3>
+                    <a href="{% url 'project_list' %}" class="view-all-link">Alle ansehen →</a>
                 </div>
                 <div class="table-wrapper">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Project Number</th>
-                                <th>Title</th>
-                                <th>Country</th>
-                                <th>Language</th>
-                                <th>Images</th>
-                                <th>Created</th>
+                                <th>Projekt-Nummer</th>
+                                <th>Titel</th>
+                                <th>Land</th>
+                                <th>Sprache</th>
+                                <th>Bilder</th>
+                                <th>Erstellt</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -275,7 +291,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="6" class="empty-state">No projects yet</td>
+                                <td colspan="6" class="empty-state">Keine Projekte vorhanden</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -286,14 +302,14 @@
             <!-- Data Quality Panel -->
             <div class="table-card">
                 <div class="table-header">
-                    <h3 class="table-title">Data Quality Issues</h3>
+                    <h3 class="table-title">Datenqualität</h3>
                 </div>
                 <div class="quality-panel">
                     <!-- Missing Images -->
                     <div class="quality-section">
                         <h4 class="quality-subtitle">
                             <span class="quality-icon warning">⚠</span>
-                            Missing Images ({{ projects_missing_images }})
+                            Fehlende Bilder ({{ projects_missing_images }})
                         </h4>
                         <ul class="quality-list">
                             {% for project_number, project_title, country in projects_missing_images_list %}
@@ -302,7 +318,7 @@
                                 <span class="quality-item-meta">{{ country }}</span>
                             </li>
                             {% empty %}
-                            <li class="quality-list-empty">All projects have images ✓</li>
+                            <li class="quality-list-empty">Alle Projekte haben Bilder ✓</li>
                             {% endfor %}
                         </ul>
                     </div>
@@ -311,7 +327,7 @@
                     <div class="quality-section">
                         <h4 class="quality-subtitle">
                             <span class="quality-icon danger">✗</span>
-                            Missing Descriptions ({{ projects_missing_descriptions }})
+                            Fehlende Beschreibungen ({{ projects_missing_descriptions }})
                         </h4>
                         <ul class="quality-list">
                             {% for project_number, project_title in projects_missing_descriptions_list %}
@@ -319,7 +335,7 @@
                                 <span class="quality-item-text">{{ project_number }}: {{ project_title|truncatewords:3 }}</span>
                             </li>
                             {% empty %}
-                            <li class="quality-list-empty">All projects have descriptions ✓</li>
+                            <li class="quality-list-empty">Alle Projekte haben Beschreibungen ✓</li>
                             {% endfor %}
                         </ul>
                     </div>
@@ -328,7 +344,7 @@
                     <div class="quality-section">
                         <h4 class="quality-subtitle">
                             <span class="quality-icon warning">⚠</span>
-                            Missing Client Info ({{ projects_missing_client_info|length }})
+                            Fehlende Kundeninformationen ({{ projects_missing_client_info|length }})
                         </h4>
                         <ul class="quality-list">
                             {% for project_number, project_title in projects_missing_client_info %}
@@ -336,7 +352,7 @@
                                 <span class="quality-item-text">{{ project_number }}: {{ project_title|truncatewords:3 }}</span>
                             </li>
                             {% empty %}
-                            <li class="quality-list-empty">All projects have client info ✓</li>
+                            <li class="quality-list-empty">Alle Projekte enthalten Kundeninformationen ✓</li>
                             {% endfor %}
                         </ul>
                     </div>
@@ -347,7 +363,7 @@
         <!-- Recent Activity Feed -->
         <div class="table-card">
             <div class="table-header">
-                <h3 class="table-title">Recent Activity</h3>
+                <h3 class="table-title">Letzte Aktivitäten</h3>
             </div>
             <div class="activity-feed">
                 {% for project in recent_activity %}
@@ -361,20 +377,20 @@
                         </p>
                         <p class="activity-meta">
                             {% if project.updated_by and project.updated_at != project.created_at %}
-                                <span class="activity-action">Edited</span> by <strong>{{ project.updated_by.get_full_name|default:project.updated_by.username }}</strong>
-                                <span class="activity-time">• {{ project.updated_at|timesince }} ago</span>
+                                <span class="activity-action">bearbeitet</span> von <strong>{{ project.updated_by.get_full_name|default:project.updated_by.username }}</strong>
+                                <span class="activity-time">• {{ project.updated_at|timesince }} vor</span>
                             {% elif project.created_by %}
-                                <span class="activity-action">Created</span> by <strong>{{ project.created_by.get_full_name|default:project.created_by.username }}</strong>
-                                <span class="activity-time">• {{ project.created_at|timesince }} ago</span>
+                                <span class="activity-action">Erstellt</span> von <strong>{{ project.created_by.get_full_name|default:project.created_by.username }}</strong>
+                                <span class="activity-time">• {{ project.created_at|timesince }} vor</span>
                             {% else %}
-                                Created in {{ project.country }} 
-                                <span class="activity-time">• {{ project.created_at|timesince }} ago</span>
+                                Erstellt in {{ project.country }} 
+                                <span class="activity-time">• {{ project.created_at|timesince }} vor</span>
                             {% endif %}
                         </p>
                     </div>
                 </div>
                 {% empty %}
-                <div class="empty-state">No recent activity</div>
+                <div class="empty-state">Keine kürzlichen Aktivitäten</div>
                 {% endfor %}
             </div>
         </div>
@@ -382,7 +398,7 @@
 
     <!-- Quick Action Cards -->
     <div class="actions-section">
-        <h2 class="section-title">Quick Actions</h2>
+        <h2 class="section-title">Schnellen Aktionen</h2>
         <div class="actions-grid">
             <a href="{% url 'create_project_sheet' %}" class="action-card action-create">
                 <div class="action-icon">
@@ -390,8 +406,8 @@
                         <path d="M12 5v14M5 12h14"></path>
                     </svg>
                 </div>
-                <h3 class="action-title">Create New Project</h3>
-                <p class="action-description">Add a new project to the database</p>
+                <h3 class="action-title">Neues Projekt erstellen</h3>
+                <p class="action-description">Fügen Sie ein neues Projekt zur Datenbank hinzu</p>
             </a>
 
             <a href="{% url 'project_list' %}" class="action-card action-view">
@@ -401,8 +417,8 @@
                         <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
                 </div>
-                <h3 class="action-title">View All Projects</h3>
-                <p class="action-description">Browse and search all projects</p>
+                <h3 class="action-title">Alle Projekte anzeigen</h3>
+                <p class="action-description">Durchsuchen und suchen Sie alle Projekte</p>
             </a>
 
             <div class="action-card action-stats">
@@ -413,8 +429,8 @@
                         <line x1="6" y1="20" x2="6" y2="14"></line>
                     </svg>
                 </div>
-                <h3 class="action-title">Data Quality</h3>
-                <p class="action-description">{{ data_quality_score }}% - Database quality score</p>
+                <h3 class="action-title">Datenqualität</h3>
+                <p class="action-description">{{ data_quality_score }}% - Datenbankqualitätsbewertung</p>
             </div>
 
             <div class="action-card action-info">
@@ -424,8 +440,8 @@
                         <path d="M12 16v-4M12 8h.01"></path>
                     </svg>
                 </div>
-                <h3 class="action-title">Export Report</h3>
-                <p class="action-description">Generate comprehensive project report</p>
+                <h3 class="action-title">Bericht generieren</h3>
+                <p class="action-description">Erstellen Sie einen umfassenden Projektbericht</p>
             </div>
         </div>
     </div>

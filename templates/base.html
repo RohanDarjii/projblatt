@@ -26,9 +26,9 @@
             </div>
 
             <div class="nav-links">
-                <a href="{% url 'home' %}" class="nav-item">Home</a>
+                <a href="{% url 'home' %}" class="nav-item">Startseite</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'project_list' %}" class="nav-item">Projects</a>
+                    <a href="{% url 'project_list' %}" class="nav-item">Projekte</a>
                     {% if user.is_superuser %}
                         <a href="{% url 'dashboard' %}" class="nav-item">Dashboard</a>
                     {% else %}
@@ -37,8 +37,8 @@
                                 <a href="{% url 'dashboard' %}" class="nav-item">Dashboard</a>
                             {% endif %}
                         {% endfor %}
-                    {% endif %}
-                    <a href="{% url 'create_project_sheet' %}" class="nav-item nav-item-cta">New Sheet</a>
+                    {% endif %} 
+                    <a href="{% url 'create_project_sheet' %}" class="nav-item nav-item-cta">Neues Blatt</a>
                 {% endif %}
                 
 
@@ -52,13 +52,13 @@
                             
                             <form method="post" action="{% url 'account_logout' %}">
                                 {% csrf_token %}
-                                <button type="submit" class="logout-btn">Logout</button>
+                                <button type="submit" class="logout-btn">Abmelden</button>
                             </form>
                         </div>
                     </div>
                 {% else %}
                     <div class="dropdown">
-                        <button class="btn-login">Login ▾</button>
+                        <button class="btn-login">Einloggen ▾</button>
                         <div class="dropdown-content">
                             <a href="{% provider_login_url 'microsoft' %}">Client Login</a>
                             <a href="{% url 'admin:login' %}">Admin Login</a>
