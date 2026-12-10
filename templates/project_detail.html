@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% block title %}Projektblatt {{ project.project_number }}{% endblock %}
 {% load custom_filters %}
 {% block content %}
@@ -177,9 +178,69 @@
                 <a href="{% url 'delete_project_sheet' project.id %}" class="pd-btn" style="background-color: #dc3545; color: white;">🗑️ Projekt löschen</a>
                 {% endif %}
                 <a href="#" class="pd-btn pd-btn-disabled" aria-disabled="true">Word exportieren</a>
-                <a href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-outline">PDF anzeigen</a>
-                <a href="{% url 'export_project_pdf' project.id %}" class="pd-btn pd-btn-outline">PDF exportieren</a>
+                <a id="pdf-view-link" href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-outline">{% translate "PDF anzeigen" %}</a>
+                <a id="pdf-export-link" href="{% url 'export_project_pdf' project.id %}" class="pd-btn pd-btn-outline">{% translate "PDF exportieren" %}</a>
                 <a href="{% url 'project_list' %}" class="pd-btn pd-btn-outline">Zurück zur Projektliste</a>
+
+                <section class="pd-pdf-settings" aria-labelledby="pdf-settings-heading"
+                    data-default-font="{{ pdf_default_font }}"
+                    data-default-size="{{ pdf_default_font_size }}"
+                    data-default-hyphenation="{{ pdf_default_hyphenation|yesno:'1,0' }}"
+                    data-available-label="{% translate 'Schriftart verfügbar' %}"
+                    data-fallback-label="{% translate 'Ersatzschriftart wird verwendet' %}"
+                    data-availability-unknown-label="{% translate 'Serverseitige Schriftverfügbarkeit konnte nicht ermittelt werden' %}">
+                    <h4 id="pdf-settings-heading">{% translate "PDF-Einstellungen" %}</h4>
+                    <div class="pd-pdf-controls">
+                        <div>
+                            <label for="pdf-font">{% translate "Schriftart" %}</label>
+                            <select id="pdf-font" name="font">
+                                {% for group in pdf_font_groups %}
+                                <optgroup label="{{ group.label }}">
+                                    {% for font in group.fonts %}
+                                    <option value="{{ font.id }}"
+                                        data-font-stack="{{ font.css_stack }}"
+                                        data-available="{{ font.available|yesno:'true,false' }}"
+                                        data-availability-known="{{ font.availability_known|yesno:'true,false' }}"
+                                        data-fallback="{{ font.actual_fallback|default:'' }}"
+                                        {% if font.id == pdf_settings.font_id %}selected{% endif %}>
+                                        {{ font.display_name }}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pdf-font-size">{% translate "Schriftgröße" %}</label>
+                            <select id="pdf-font-size" name="font_size">
+                                {% for size in pdf_font_sizes %}
+                                <option value="{{ size }}" {% if size == pdf_settings.font_size %}selected{% endif %}>
+                                    {{ size }} pt
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <label class="pd-pdf-toggle" for="pdf-hyphenation">
+                        <input id="pdf-hyphenation" name="hyphenation" type="checkbox"
+                            {% if pdf_settings.hyphenation %}checked{% endif %}>
+                        <span>{% translate "Automatische Silbentrennung" %}</span>
+                    </label>
+                    <p id="pdf-font-status" class="pd-pdf-status" aria-live="polite"></p>
+                    <button id="pdf-settings-reset" type="button" class="pd-pdf-reset">
+                        {% translate "Standardeinstellungen wiederherstellen" %}
+                    </button>
+
+                    <section class="pd-pdf-preview" aria-labelledby="pdf-preview-heading">
+                        <h5 id="pdf-preview-heading">{% translate "Schriftvorschau" %}</h5>
+                        <p id="pdf-preview-text" lang="{{ project.language }}">
+                            Die Planung und Durchführung von Infrastrukturprojekten erfolgt unter Berücksichtigung der technischen und wirtschaftlichen Anforderungen.
+                        </p>
+                        <p class="pd-pdf-preview-note">
+                            {% translate "Die Vorschau ist browserabhängig und kann von der serverseitigen PDF-Darstellung abweichen." %}
+                        </p>
+                    </section>
+                </section>
             </section>
 
             {% if project.captions %}
@@ -224,6 +285,66 @@ document.addEventListener('keydown', function(event) {
         closeLightbox();
     }
 });
+</script>
+
+<script>
+(() => {
+    const settings = document.querySelector('.pd-pdf-settings');
+    const fontSelect = document.getElementById('pdf-font');
+    const sizeSelect = document.getElementById('pdf-font-size');
+    const hyphenationToggle = document.getElementById('pdf-hyphenation');
+    const preview = document.getElementById('pdf-preview-text');
+    const fontStatus = document.getElementById('pdf-font-status');
+    const viewLink = document.getElementById('pdf-view-link');
+    const exportLink = document.getElementById('pdf-export-link');
+    const resetButton = document.getElementById('pdf-settings-reset');
+
+    if (!settings || !fontSelect || !sizeSelect || !hyphenationToggle || !preview ||
+        !fontStatus || !viewLink || !exportLink || !resetButton) {
+        return;
+    }
+
+    const updatePdfLinks = () => {
+        [viewLink, exportLink].forEach((link) => {
+            const url = new URL(link.href, window.location.href);
+            url.searchParams.set('font', fontSelect.value);
+            url.searchParams.set('font_size', sizeSelect.value);
+            url.searchParams.set('hyphenation', hyphenationToggle.checked ? '1' : '0');
+            link.href = url.toString();
+        });
+    };
+
+    const updatePreview = () => {
+        const selectedFont = fontSelect.selectedOptions[0];
+        preview.style.fontFamily = selectedFont.dataset.fontStack;
+        preview.style.fontSize = `${sizeSelect.value}pt`;
+        preview.style.hyphens = hyphenationToggle.checked ? 'auto' : 'none';
+
+        if (selectedFont.dataset.availabilityKnown !== 'true') {
+            fontStatus.textContent = settings.dataset.availabilityUnknownLabel;
+        } else if (selectedFont.dataset.available === 'true') {
+            fontStatus.textContent = settings.dataset.availableLabel;
+        } else {
+            const fallback = selectedFont.dataset.fallback;
+            fontStatus.textContent = fallback
+                ? `${settings.dataset.fallbackLabel}: ${fallback}`
+                : settings.dataset.fallbackLabel;
+        }
+        updatePdfLinks();
+    };
+
+    fontSelect.addEventListener('change', updatePreview);
+    sizeSelect.addEventListener('change', updatePreview);
+    hyphenationToggle.addEventListener('change', updatePreview);
+    resetButton.addEventListener('click', () => {
+        fontSelect.value = settings.dataset.defaultFont;
+        sizeSelect.value = settings.dataset.defaultSize;
+        hyphenationToggle.checked = settings.dataset.defaultHyphenation === '1';
+        updatePreview();
+    });
+
+    updatePreview();
+})();
 </script>
 
 {% endblock %}
