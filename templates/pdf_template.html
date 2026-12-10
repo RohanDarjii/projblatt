@@ -148,18 +148,20 @@ ul { margin: 5px 0 0 15px; }
 
 <div class="container">
     <div class="left">
-        {% if project.performance_description %}
-        <div class="section-title">{{ labels.technical_description }}</div>
-        <div class="pdf-description">{{ project.performance_description|linebreaks_no_hyphenation }}</div>
-        {% endif %}
 
         {% if project.tech_value_text %}
         <div class="section-title">{{ labels.process_engineering }}</div>
         <div class="pdf-description">{{ project.tech_value_text|linebreaks_no_hyphenation }}</div>
         {% endif %}
+
+        {% if project.tech_value_header %}
+        <div class="section-title">{{ labels.technical_description }}</div>
+        <div class="pdf-description">{{ project.tech_value_header|linebreaks_no_hyphenation }}</div>
+        {% endif %}
+
     </div>
 
-    
+
     <div class="right">
         {% if project.total_fee %}
         <div class="side-block">
