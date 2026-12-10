@@ -7,6 +7,14 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from .utils import PDFGenerator
+from .pdf_fonts import (
+    DEFAULT_FONT_ID,
+    DEFAULT_FONT_SIZE,
+    DEFAULT_HYPHENATION,
+    FONT_SIZE_OPTIONS,
+    get_font_groups,
+    validate_pdf_formatting_settings,
+)
 from django.db.models import Q, Count, Case, When, IntegerField, F, DecimalField, Sum, Avg
 from django.db.models.functions import ExtractYear, TruncMonth
 from django.utils import timezone
@@ -206,6 +214,12 @@ def project_detail_view(request, pk):
         "project": project,
         "can_edit": can_edit,
         "can_delete": can_delete,
+        "pdf_settings": validate_pdf_formatting_settings(request.GET),
+        "pdf_font_groups": get_font_groups(),
+        "pdf_font_sizes": FONT_SIZE_OPTIONS,
+        "pdf_default_font": DEFAULT_FONT_ID,
+        "pdf_default_font_size": DEFAULT_FONT_SIZE,
+        "pdf_default_hyphenation": DEFAULT_HYPHENATION,
     })
 
 @login_required(login_url='home')
@@ -272,40 +286,32 @@ def edit_project_sheet(request, pk):
 
 @login_required(login_url='home')
 def view_project_pdf(request, pk):
-    project = get_object_or_404(ProjectSheet, pk=pk)
-    
-    try:        
-        # Generate PDF content using the utility function
-        pdf_content = PDFGenerator.generate_pdf(project, include_images=True)
-        safe_title = slugify(project.project_title)[:50]  # Limit filename length
-
-        # Create HTTP response with PDF content
-        response = HttpResponse(pdf_content, content_type='application/pdf')
-        filename = f'{safe_title}.pdf'
-        response['Content-Disposition'] = f'inline; filename="{filename}"'
-        
-        return response
-    
-    except Exception as e:
-        print(f"Error generating PDF: {e}")
-        return HttpResponse("An error occurred while generating the PDF.", status=500)
+    return _project_pdf_response(request, pk, 'inline')
 
 @login_required(login_url='home')
 def export_project_pdf(request, pk):
-    project = get_object_or_404(ProjectSheet, pk=pk)
-    
-    try:
-        # Generate PDF content using the utility function
-        pdf_content = PDFGenerator.generate_pdf(project, include_images=True)
+    return _project_pdf_response(request, pk, 'attachment')
 
-        # Create HTTP response with PDF content
+
+def _project_pdf_response(request, pk, disposition):
+    project = get_object_or_404(ProjectSheet, pk=pk)
+
+    try:
+        settings = validate_pdf_formatting_settings(request.GET)
+        pdf_content = PDFGenerator.generate_pdf(
+            project,
+            include_images=True,
+            font_family=settings.font_family,
+            font_size=settings.font_size,
+            hyphenation=settings.hyphenation,
+        )
+
         response = HttpResponse(pdf_content, content_type='application/pdf')
-        safe_title = slugify(project.project_title)[:50]  # Limit filename length
+        safe_title = slugify(project.project_title)[:50]
         filename = f'{safe_title}.pdf'
-        response['Content-Disposition'] = f'attachment; filename="{filename}"'
-        
+        response['Content-Disposition'] = f'{disposition}; filename="{filename}"'
         return response
-    
+
     except Exception as e:
         print(f"Error generating PDF: {e}")
         return HttpResponse("An error occurred while generating the PDF.", status=500)

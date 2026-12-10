@@ -1,8 +1,15 @@
 import base64
-import os,io
-from weasyprint import HTML, CSS
+import os
+from weasyprint import HTML
 from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 from django.utils.timezone import now
+from .pdf_fonts import (
+    DEFAULT_FONT_ID,
+    DEFAULT_FONT_SIZE,
+    DEFAULT_HYPHENATION,
+    validate_pdf_formatting_settings,
+)
 
 # Multi-language translation dictionaries for PDF labels
 LANGUAGE_TRANSLATIONS = {
@@ -75,8 +82,20 @@ LANGUAGE_TRANSLATIONS = {
 class PDFGenerator:
     
     @staticmethod
-    def generate_pdf(project, include_images=True):
+    def generate_pdf(
+        project,
+        include_images=True,
+        font_family=DEFAULT_FONT_ID,
+        font_size=DEFAULT_FONT_SIZE,
+        hyphenation=DEFAULT_HYPHENATION,
+    ):
         """Generate PDF content using weasyprint"""
+        validated_settings = validate_pdf_formatting_settings({
+            'font': font_family,
+            'font_size': font_size,
+            'hyphenation': hyphenation,
+        })
+
         images_data = []
         if include_images and project.images.exists():
             for img in project.images.all():
@@ -104,6 +123,9 @@ class PDFGenerator:
             'current_date': now(),
             'labels': labels,
             'language': language,
+            'font_stack': mark_safe(validated_settings.font_stack),
+            'font_size_pt': validated_settings.font_size,
+            'hyphenation': validated_settings.hyphenation,
         }
 
         """" Render HTML from template and context"""
