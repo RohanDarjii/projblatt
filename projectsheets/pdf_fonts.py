@@ -11,8 +11,8 @@ from django.utils.translation import gettext_lazy as _
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_FONT_ID = "Arial"
-DEFAULT_FONT_SIZE = 9
+DEFAULT_FONT_ID = "Aptos"
+DEFAULT_FONT_SIZE = 10
 DEFAULT_HYPHENATION = True
 MIN_FONT_SIZE = 8
 MAX_FONT_SIZE = 16
