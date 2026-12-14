@@ -1,5 +1,6 @@
 from django import forms
 from .models import ProjectSheet
+from .rich_text import RICH_TEXT_FIELDS, sanitize_rich_text
 
 # --- FIX START: Custom Classes to Handle Multiple Files ---
 
@@ -25,6 +26,11 @@ class MultipleFileField(forms.FileField):
 
 # --- FIX END ---
 
+class RichTextTextarea(forms.Textarea):
+    def format_value(self, value):
+        return sanitize_rich_text(value)
+
+
 class ProjectSheetForm(forms.ModelForm):
     # Use our NEW custom field here instead of the standard forms.FileField
     photos = MultipleFileField(label="Upload All Project Photos", required=False)
@@ -44,11 +50,21 @@ class ProjectSheetForm(forms.ModelForm):
             
             # Text Areas
             'client_info': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'performance_short': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'task_description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'performance_description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'tech_value_header': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'tech_value_text': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'performance_short': RichTextTextarea(attrs={
+                'rows': 4, 'class': 'form-control', 'data-rich-text-editor': 'true'
+            }),
+            'task_description': RichTextTextarea(attrs={
+                'rows': 4, 'class': 'form-control', 'data-rich-text-editor': 'true'
+            }),
+            'performance_description': RichTextTextarea(attrs={
+                'rows': 4, 'class': 'form-control', 'data-rich-text-editor': 'true'
+            }),
+            'tech_value_header': RichTextTextarea(attrs={
+                'rows': 3, 'class': 'form-control', 'data-rich-text-editor': 'true'
+            }),
+            'tech_value_text': RichTextTextarea(attrs={
+                'rows': 3, 'class': 'form-control', 'data-rich-text-editor': 'true'
+            }),
             'captions': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
             
             # Language Dropdown
@@ -61,3 +77,10 @@ class ProjectSheetForm(forms.ModelForm):
         for field_name, field in self.fields.items():
             if 'class' not in field.widget.attrs:
                 field.widget.attrs['class'] = 'form-control'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        for field_name in RICH_TEXT_FIELDS:
+            if field_name in cleaned_data:
+                cleaned_data[field_name] = sanitize_rich_text(cleaned_data[field_name])
+        return cleaned_data

@@ -74,15 +74,15 @@
                 <div class="pd-stack">
                     <div>
                         <span class="pd-label">Leistungsübersicht</span>
-                        <p>{{ project.performance_short|linebreaksbr }}</p>
+                        <div class="pd-rich-text">{{ project.performance_short|rich_text }}</div>
                     </div>
                     <div>
                         <span class="pd-label">Aufgabenbeschreibung</span>
-                        <p>{{ project.task_description|linebreaksbr }}</p>
+                        <div class="pd-rich-text">{{ project.task_description|rich_text }}</div>
                     </div>
                     <div>
                         <span class="pd-label">Leistungsbeschreibung</span>
-                        <p>{{ project.performance_description|linebreaksbr }}</p>
+                        <div class="pd-rich-text">{{ project.performance_description|rich_text }}</div>
                     </div>
                 </div>
             </section>
@@ -118,11 +118,11 @@
                 <div class="pd-info-grid">
                     <div class="pd-span-2">
                         <span class="pd-label">Technische Überschriften</span>
-                        <p>{{ project.tech_value_header|default:"-"|linebreaksbr }}</p>
+                        <div class="pd-rich-text">{{ project.tech_value_header|rich_text }}</div>
                     </div>
                     <div class="pd-span-2">
                         <span class="pd-label">Technische Werte</span>
-                        <p>{{ project.tech_value_text|default:"-"|linebreaksbr }}</p>
+                        <div class="pd-rich-text">{{ project.tech_value_text|rich_text }}</div>
                     </div>
                     <div>
                         <span class="pd-label">Kocks Staff</span>

@@ -4,6 +4,7 @@ from django import template
 from django.template.defaultfilters import linebreaks
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from projectsheets.rich_text import render_rich_text
 
 register = template.Library()
 UNHYPHENATED_TOKEN = re.compile(
@@ -28,3 +29,8 @@ def linebreaks_no_hyphenation(value):
         formatted,
     )
     return mark_safe(protected)
+
+
+@register.filter
+def rich_text(value):
+    return render_rich_text(value)

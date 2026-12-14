@@ -1,6 +1,6 @@
 import base64
 import os
-from weasyprint import HTML
+from weasyprint import HTML, default_url_fetcher
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -79,6 +79,13 @@ LANGUAGE_TRANSLATIONS = {
     },
 }
 
+
+def _pdf_resource_fetcher(url):
+    if url.lower().startswith("data:image/"):
+        return default_url_fetcher(url)
+    raise ValueError("PDF content may only load embedded image data.")
+
+
 class PDFGenerator:
     
     @staticmethod
@@ -131,7 +138,9 @@ class PDFGenerator:
         """" Render HTML from template and context"""
         html_content = render_to_string('pdf_template.html', context)
 
-        """ Generate PDF from HTML content"""
-        pdf_bytes = HTML(string=html_content).write_pdf()
+        pdf_bytes = HTML(
+            string=html_content,
+            url_fetcher=_pdf_resource_fetcher,
+        ).write_pdf()
 
         return pdf_bytes

@@ -1,6 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Projektblatt bearbeiten{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}">
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/quill/quill.js' %}" defer></script>
+<script src="{% static 'project_rich_text.js' %}" defer></script>
+{% endblock %}
 {% block content %}
 <div class="cps-shell">
     <header class="cps-hero">
@@ -88,16 +95,19 @@
                         <div class="cps-field cps-span-2">
                             <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht</label>
                             {{ form.performance_short }}
+                            {{ form.performance_short.errors }}
                         </div>
 
                         <div class="cps-field cps-span-2">
                             <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung</label>
                             {{ form.task_description }}
+                            {{ form.task_description.errors }}
                         </div>
 
                         <div class="cps-field cps-span-2">
                             <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung</label>
                             {{ form.performance_description }}
+                            {{ form.performance_description.errors }}
                         </div>
 
                     </div>
@@ -177,11 +187,13 @@
                         <div class="cps-field cps-span-2">
                             <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte</label>
                             {{ form.tech_value_header }}
+                            {{ form.tech_value_header.errors }}
                         </div>
 
                         <div class="cps-field cps-span-2">
                             <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben</label>
                             {{ form.tech_value_text }}
+                            {{ form.tech_value_text.errors }}
                         </div>
 
                     </div>

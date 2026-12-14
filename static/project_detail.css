@@ -151,6 +151,55 @@
     word-break: break-word;
 }
 
+.pd-rich-text {
+    line-height: 1.6;
+    color: #203c4c;
+    overflow-wrap: anywhere;
+}
+
+.pd-rich-text p {
+    margin: 0 0 0.55em;
+}
+
+.pd-rich-text p:last-child {
+    margin-bottom: 0;
+}
+
+.pd-rich-text ul,
+.pd-rich-text ol {
+    margin: 0 0 0.65em;
+    padding-left: 1.5em;
+}
+
+.pd-rich-text li + li {
+    margin-top: 0.2em;
+}
+
+.pd-rich-text .ql-align-left {
+    text-align: left;
+}
+
+.pd-rich-text .ql-align-center {
+    text-align: center;
+}
+
+.pd-rich-text .ql-align-right {
+    text-align: right;
+}
+
+.pd-rich-text .ql-align-justify {
+    text-align: justify;
+}
+
+.pd-rich-text .ql-indent-1 { margin-left: 1em; }
+.pd-rich-text .ql-indent-2 { margin-left: 2em; }
+.pd-rich-text .ql-indent-3 { margin-left: 3em; }
+.pd-rich-text .ql-indent-4 { margin-left: 4em; }
+.pd-rich-text .ql-indent-5 { margin-left: 5em; }
+.pd-rich-text .ql-indent-6 { margin-left: 6em; }
+.pd-rich-text .ql-indent-7 { margin-left: 7em; }
+.pd-rich-text .ql-indent-8 { margin-left: 8em; }
+
 .pd-stack {
     display: grid;
     gap: 16px;
