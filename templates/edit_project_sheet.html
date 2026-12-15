@@ -3,323 +3,307 @@
 {% block title %}Projektblatt bearbeiten{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}">
+<link rel="stylesheet" href="{% static 'edit_project_sheet.css' %}">
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'vendor/quill/quill.js' %}" defer></script>
 <script src="{% static 'project_rich_text.js' %}" defer></script>
 {% endblock %}
 {% block content %}
-<div class="cps-shell">
-    <header class="cps-hero">
-        <div>
-            <p class="cps-kicker">Projektdokumentation</p>
-            <h1>Projektblatt bearbeiten</h1>
-            <p class="cps-subtitle">
-                Aktualisieren Sie Projektdaten, verwalten Sie Bilder und speichern Sie Ihre Änderungen.
-            </p>
-        </div>
-        <a href="{% url 'project_detail' project.id %}" class="cps-secondary-action">
-            Zurück zum Projekt
-        </a>
-    </header>
-
-    <form method="post" enctype="multipart/form-data" class="cps-form">
+<div class="pb-edit-page">
+    <form method="post" enctype="multipart/form-data" class="pb-edit-form">
         {% csrf_token %}
-        {{ form.non_field_errors }}
 
-        <div class="cps-layout">
-            <main class="cps-main">
+        <header class="pb-edit-header">
+            <div>
+                <nav class="pb-edit-breadcrumb" aria-label="Brotkrumennavigation">
+                    <a href="{% url 'home' %}">Startseite</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="{% url 'project_list' %}">Projekte</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="{% url 'project_detail' project.id %}">{{ project.project_number }}</a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page">Bearbeiten</span>
+                </nav>
+                <p class="pb-edit-kicker">Projektdokumentation</p>
+                <h1>Projektblatt bearbeiten</h1>
+                <p class="pb-edit-subtitle">
+                    Aktualisieren Sie Stammdaten, Kosten, technische Kennzahlen und Projektfotos.
+                </p>
+            </div>
+            <a href="{% url 'project_detail' project.id %}" class="pb-edit-link">Zurück zum Projekt</a>
+        </header>
 
-                <section class="cps-card cps-card-highlight">
-                    <div class="cps-card-title-row">
-                        <h2>Dokumenteneinstellungen</h2>
-                        <span class="cps-chip">Pflichtfeld</span>
-                    </div>
+        {% if form.non_field_errors %}
+        <div class="pb-edit-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
 
-                    <div class="cps-grid cps-grid-2">
-                        <div class="cps-field">
-                            <label for="{{ form.language.id_for_label }}">Dokumentsprache</label>
+        <div class="pb-edit-layout">
+            <main class="pb-edit-main">
+                <section id="sec-dokument" class="pb-edit-card" aria-labelledby="heading-dokument">
+                    <header class="pb-edit-card-header">
+                        <span class="pb-edit-section-number" aria-hidden="true">1</span>
+                        <h2 id="heading-dokument">Dokumenteneinstellungen</h2>
+                        <p class="pb-edit-required-note"><span aria-hidden="true">*</span> Pflichtfeld</p>
+                    </header>
+                    <div class="pb-edit-grid">
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.language.id_for_label }}">
+                                Dokumentsprache{% if form.language.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}
+                            </label>
                             {{ form.language }}
-                            <p class="cps-help">
-                                Wählen Sie die Sprache für die generierten Projektdokumente aus.
-                            </p>
+                            {{ form.language.errors }}
+                            <p class="pb-edit-help">Wählen Sie die Sprache für die generierten Projektdokumente aus.</p>
                         </div>
                     </div>
                 </section>
 
-                <section class="cps-card">
-                    <h2>Allgemeine Informationen</h2>
-
-                    <div class="cps-grid cps-grid-2">
-
-                        <div class="cps-field">
-                            <label for="{{ form.project_number.id_for_label }}">Projektnummer</label>
+                <section id="sec-allgemein" class="pb-edit-card" aria-labelledby="heading-allgemein">
+                    <header class="pb-edit-card-header">
+                        <span class="pb-edit-section-number" aria-hidden="true">2</span>
+                        <h2 id="heading-allgemein">Allgemeine Informationen</h2>
+                    </header>
+                    <div class="pb-edit-grid">
+                        <div class="pb-edit-field">
+                            <label for="{{ form.project_number.id_for_label }}">Projektnummer{% if form.project_number.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.project_number }}
+                            {{ form.project_number.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.heading.id_for_label }}">Überschrift</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.heading.id_for_label }}">Überschrift{% if form.heading.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.heading }}
+                            {{ form.heading.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.project_title.id_for_label }}">Projekttitel</label>
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.project_title.id_for_label }}">Projekttitel{% if form.project_title.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.project_title }}
+                            {{ form.project_title.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.country.id_for_label }}">Land</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.country.id_for_label }}">Land{% if form.country.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.country }}
+                            {{ form.country.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.location.id_for_label }}">Standort</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.location.id_for_label }}">Standort{% if form.location.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.location }}
+                            {{ form.location.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.client_info.id_for_label }}">Auftraggeber</label>
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.client_info.id_for_label }}">Auftraggeber{% if form.client_info.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.client_info }}
+                            {{ form.client_info.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.financier.id_for_label }}">Finanzierung</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.financier.id_for_label }}">Finanzierung{% if form.financier.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.financier }}
+                            {{ form.financier.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.object_name.id_for_label }}">Objektbezeichnung</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.object_name.id_for_label }}">Objektbezeichnung{% if form.object_name.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.object_name }}
+                            {{ form.object_name.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht</label>
+                        <div class="pb-edit-field pb-edit-span-2 pb-edit-rich-text">
+                            <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht{% if form.performance_short.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.performance_short }}
                             {{ form.performance_short.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung</label>
+                        <div class="pb-edit-field pb-edit-span-2 pb-edit-rich-text">
+                            <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung{% if form.task_description.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.task_description }}
                             {{ form.task_description.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung</label>
+                        <div class="pb-edit-field pb-edit-span-2 pb-edit-rich-text">
+                            <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung{% if form.performance_description.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.performance_description }}
                             {{ form.performance_description.errors }}
                         </div>
-
                     </div>
                 </section>
 
-                <section class="cps-card">
-
-                    <h2>Projektzeitraum und Kosten</h2>
-
-                    <div class="cps-subgroup">
-
+                <section id="sec-zeitraum" class="pb-edit-card" aria-labelledby="heading-zeitraum">
+                    <header class="pb-edit-card-header">
+                        <span class="pb-edit-section-number" aria-hidden="true">3</span>
+                        <h2 id="heading-zeitraum">Projektzeitraum und Kosten</h2>
+                    </header>
+                    <div class="pb-edit-subsection">
                         <h3>Projektlaufzeit</h3>
-
-                        <div class="cps-grid cps-grid-3">
-
-                            <div class="cps-field">
-                                <label for="{{ form.date_from.id_for_label }}">Projektbeginn</label>
+                        <div class="pb-edit-grid pb-edit-grid-3">
+                            <div class="pb-edit-field">
+                                <label for="{{ form.date_from.id_for_label }}">Projektbeginn{% if form.date_from.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.date_from }}
+                                {{ form.date_from.errors }}
                             </div>
-
-                            <div class="cps-field">
-                                <label for="{{ form.date_until.id_for_label }}">Projektende</label>
+                            <div class="pb-edit-field">
+                                <label for="{{ form.date_until.id_for_label }}">Projektende{% if form.date_until.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.date_until }}
+                                {{ form.date_until.errors }}
                             </div>
-
-                            <div class="cps-field">
-                                <label for="{{ form.processing_periods_months.id_for_label }}">
-                                    Dauer (Monate)
-                                </label>
+                            <div class="pb-edit-field">
+                                <label for="{{ form.processing_periods_months.id_for_label }}">Dauer (Monate){% if form.processing_periods_months.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.processing_periods_months }}
+                                {{ form.processing_periods_months.errors }}
                             </div>
-
                         </div>
-
                     </div>
-
-                    <div class="cps-subgroup">
-
+                    <div class="pb-edit-subsection">
                         <h3>Honorare</h3>
-
-                        <div class="cps-grid cps-grid-2">
-
-                            <div class="cps-field">
-                                <label for="{{ form.total_fee.id_for_label }}">Gesamthonorar</label>
+                        <div class="pb-edit-grid">
+                            <div class="pb-edit-field">
+                                <label for="{{ form.total_fee.id_for_label }}">Gesamthonorar{% if form.total_fee.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.total_fee }}
+                                {{ form.total_fee.errors }}
                             </div>
-
-                            <div class="cps-field">
-                                <label for="{{ form.fee_kocks.id_for_label }}">KOCKS-Honorar</label>
+                            <div class="pb-edit-field">
+                                <label for="{{ form.fee_kocks.id_for_label }}">KOCKS-Honorar{% if form.fee_kocks.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_kocks }}
+                                {{ form.fee_kocks.errors }}
                             </div>
-
-                            <div class="cps-field">
-                                <label for="{{ form.fee_planning.id_for_label }}">Planungshonorar</label>
+                            <div class="pb-edit-field">
+                                <label for="{{ form.fee_planning.id_for_label }}">Planungshonorar{% if form.fee_planning.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_planning }}
+                                {{ form.fee_planning.errors }}
                             </div>
-
-                            <div class="cps-field">
-                                <label for="{{ form.fee_construction.id_for_label }}">
-                                    Honorar Bauüberwachung
-                                </label>
+                            <div class="pb-edit-field">
+                                <label for="{{ form.fee_construction.id_for_label }}">Honorar Bauüberwachung{% if form.fee_construction.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_construction }}
+                                {{ form.fee_construction.errors }}
                             </div>
-
                         </div>
-
                     </div>
-
                 </section>
 
-                                <section class="cps-card">
-
-                    <h2>Technische Daten und Projektteam</h2>
-
-                    <div class="cps-grid cps-grid-2">
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte</label>
+                <section id="sec-technik" class="pb-edit-card" aria-labelledby="heading-technik">
+                    <header class="pb-edit-card-header">
+                        <span class="pb-edit-section-number" aria-hidden="true">4</span>
+                        <h2 id="heading-technik">Technische Daten und Projektteam</h2>
+                    </header>
+                    <div class="pb-edit-grid">
+                        <div class="pb-edit-field pb-edit-span-2 pb-edit-rich-text">
+                            <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte{% if form.tech_value_header.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.tech_value_header }}
                             {{ form.tech_value_header.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben</label>
+                        <div class="pb-edit-field pb-edit-span-2 pb-edit-rich-text">
+                            <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben{% if form.tech_value_text.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.tech_value_text }}
                             {{ form.tech_value_text.errors }}
                         </div>
-
                     </div>
-
-                    <div class="cps-grid cps-grid-4">
-
-                        <div class="cps-field">
-                            <label for="{{ form.staff_total.id_for_label }}">Gesamtpersonal</label>
+                    <div class="pb-edit-grid pb-edit-grid-4 pb-edit-grid-spaced">
+                        <div class="pb-edit-field">
+                            <label for="{{ form.staff_total.id_for_label }}">Gesamtpersonal{% if form.staff_total.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.staff_total }}
+                            {{ form.staff_total.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.staff_kocks.id_for_label }}">KOCKS-Mitarbeiter</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.staff_kocks.id_for_label }}">KOCKS-Mitarbeiter{% if form.staff_kocks.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.staff_kocks }}
+                            {{ form.staff_kocks.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.man_months_total.id_for_label }}">Gesamt-Personenmonate</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.man_months_total.id_for_label }}">Gesamt-Personenmonate{% if form.man_months_total.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.man_months_total }}
+                            {{ form.man_months_total.errors }}
                         </div>
-
-                        <div class="cps-field">
-                            <label for="{{ form.man_months_kocks.id_for_label }}">KOCKS-Personenmonate</label>
+                        <div class="pb-edit-field">
+                            <label for="{{ form.man_months_kocks.id_for_label }}">KOCKS-Personenmonate{% if form.man_months_kocks.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.man_months_kocks }}
+                            {{ form.man_months_kocks.errors }}
                         </div>
-
                     </div>
-
-                    <div class="cps-grid cps-grid-2">
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.senior_staff_names.id_for_label }}">Projektleitung</label>
+                    <div class="pb-edit-grid pb-edit-grid-spaced">
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.senior_staff_names.id_for_label }}">Projektleitung{% if form.senior_staff_names.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.senior_staff_names }}
+                            {{ form.senior_staff_names.errors }}
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.partner_companies.id_for_label }}">Partnerunternehmen</label>
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.partner_companies.id_for_label }}">Partnerunternehmen{% if form.partner_companies.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.partner_companies }}
+                            {{ form.partner_companies.errors }}
                         </div>
-
                     </div>
-
                 </section>
 
-                <section class="cps-card">
-
-                    <h2>Fotos und Bildbeschreibungen</h2>
-
+                <section id="sec-fotos" class="pb-edit-card" aria-labelledby="heading-fotos">
+                    <header class="pb-edit-card-header">
+                        <span class="pb-edit-section-number" aria-hidden="true">5</span>
+                        <h2 id="heading-fotos">Fotos und Bildbeschreibungen</h2>
+                    </header>
                     {% if existing_images %}
-                    <div class="cps-alert" style="background-color: #e8f4f8; border-left: 4px solid #417690; padding: 12px; margin-bottom: 16px;">
+                    <div class="pb-edit-alert">
                         <strong>Vorhandene Bilder</strong>
                         <p>Markieren Sie die Bilder, die gelöscht werden sollen, und speichern Sie anschließend das Formular.</p>
                     </div>
-
-                    <div style="margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;">
+                    <div class="pb-edit-image-grid">
                         {% for image in existing_images %}
-                        <div style="border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; position: relative;">
-                            <img src="{% url 'serve_project_image' image.id %}" style="max-width: 100%; max-height: 100px; border-radius: 4px;">
-                            <label style="display: block; margin-top: 8px; font-size: 12px; cursor: pointer;">
-                                <input type="checkbox" name="delete_images" value="{{ image.id }}" style="margin-right: 4px;">
-                                Löschen
+                        <div class="pb-edit-image">
+                            <img src="{% url 'serve_project_image' image.id %}" alt="Projektbild {{ forloop.counter }}">
+                            <label class="pb-edit-image-delete">
+                                <input type="checkbox" name="delete_images" value="{{ image.id }}">
+                                Bild {{ forloop.counter }} löschen
                             </label>
                         </div>
                         {% endfor %}
                     </div>
                     {% endif %}
-
-                    <div class="cps-alert">
+                    <div class="pb-edit-alert">
                         <strong>Neue Bilder hochladen</strong>
-                        <p>Laden Sie alle Bilder gleichzeitig hoch, damit die Reihenfolge der Bilder erhalten bleibt.</p>
+                        <p>Die Reihenfolge der ausgewählten Bilder wird für die Dokumentenerstellung verwendet. Sie können mehrere Bilder gleichzeitig auswählen.</p>
                     </div>
-
-                    <div class="cps-grid cps-grid-2">
-
-                        <div class="cps-field cps-span-2">
+                    <div class="pb-edit-grid">
+                        <div class="pb-edit-field pb-edit-span-2">
                             <label for="{{ form.photos.id_for_label }}">Weitere Bilder hochladen</label>
                             {{ form.photos }}
-
-                            <p class="cps-help">
-                                Sie können mehrere Bilder gleichzeitig auswählen. Unterstützt werden gängige Bildformate.
-                            </p>
+                            {{ form.photos.errors }}
+                            <p class="pb-edit-help">Unterstützt werden gängige Bildformate.</p>
                         </div>
-
-                        <div class="cps-field cps-span-2">
-                            <label for="{{ form.captions.id_for_label }}">Bildbeschreibungen</label>
+                        <div class="pb-edit-field pb-edit-span-2">
+                            <label for="{{ form.captions.id_for_label }}">Bildbeschreibungen{% if form.captions.field.required %} <span class="pb-edit-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.captions }}
-
-                            <p class="cps-help">
-                                Geben Sie pro Zeile eine Bildbeschreibung ein. Die Reihenfolge entspricht den hochgeladenen Bildern.
-                            </p>
+                            {{ form.captions.errors }}
+                            <p class="pb-edit-help">Geben Sie pro Zeile eine Bildbeschreibung ein. Die Reihenfolge entspricht den hochgeladenen Bildern.</p>
                         </div>
-
                     </div>
-
                 </section>
-
-                <div class="cps-actions">
-                    <a href="{% url 'project_detail' project.id %}" class="cps-btn cps-btn-ghost">
-                        Abbrechen
-                    </a>
-
-                    <button type="submit" class="cps-btn cps-btn-primary">
-                        Änderungen speichern
-                    </button>
-                </div>
-
             </main>
 
-            <aside class="cps-side">
-
-                <section class="cps-card cps-side-card">
-
-                    <h3>Bearbeitungshinweise</h3>
-
-                    <ul>
-                        <li>Aktualisieren Sie die Projektdaten.</li>
-                        <li>Markieren Sie Bilder zum Löschen.</li>
-                        <li>Laden Sie bei Bedarf neue Bilder hoch.</li>
-                        <li>Klicken Sie auf <strong>„Änderungen speichern“</strong>, um alle Änderungen zu übernehmen.</li>
-                    </ul>
-
+            <aside class="pb-edit-side" aria-label="Formularhilfe und Navigation">
+                <section class="pb-edit-card pb-edit-nav-card">
+                    <h2>Abschnittsübersicht</h2>
+                    <nav class="pb-edit-nav" aria-label="Formularabschnitte">
+                        <a href="#sec-dokument">1. Dokumenteneinstellungen</a>
+                        <a href="#sec-allgemein">2. Allgemeine Informationen</a>
+                        <a href="#sec-zeitraum">3. Projektzeitraum und Kosten</a>
+                        <a href="#sec-technik">4. Technische Daten und Projektteam</a>
+                        <a href="#sec-fotos">5. Fotos und Bildbeschreibungen</a>
+                    </nav>
                 </section>
-
+                <section class="pb-edit-card">
+                    <h2>Bearbeitungshinweise</h2>
+                    <ul>
+                        <li>Prüfen und aktualisieren Sie die Projektdaten.</li>
+                        <li>Markieren Sie nicht mehr benötigte Bilder zum Löschen.</li>
+                        <li>Laden Sie bei Bedarf neue Bilder hoch.</li>
+                        <li>Speichern Sie, um alle Änderungen zu übernehmen.</li>
+                    </ul>
+                </section>
+                <section class="pb-edit-card">
+                    <h2>Hinweis</h2>
+                    <p class="pb-edit-help">Änderungen an Projektdaten und Bildern werden gemeinsam gespeichert. Gelöschte Bilder können danach nicht wiederhergestellt werden.</p>
+                </section>
             </aside>
-
         </div>
+
+        <footer class="pb-edit-sticky-actions">
+            <p>Mit <span class="pb-edit-required" aria-hidden="true">*</span> markierte Felder sind Pflichtfelder.</p>
+            <div class="pb-edit-action-buttons">
+                <a href="{% url 'project_detail' project.id %}" class="pb-edit-button">Abbrechen</a>
+                <button type="submit" class="pb-edit-button pb-edit-button-primary">Änderungen speichern</button>
+            </div>
+        </footer>
     </form>
 </div>
 {% endblock %}
