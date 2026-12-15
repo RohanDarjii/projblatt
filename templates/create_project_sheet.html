@@ -14,321 +14,288 @@
 
 {% block content %}
 <div class="cps-shell">
-
-    <header class="cps-hero">
-        <div>
-            <p class="cps-kicker">Projektdokumentation</p>
-            <h1>Projektblatt erstellen</h1>
-            <p class="cps-subtitle">
-                Erstellen Sie ein vollständiges Projektblatt mit Terminplan,
-                Kosten, technischen Kennwerten und Projektfotos an einem Ort.
-            </p>
-        </div>
-
-        <a href="{% url 'project_list' %}" class="cps-secondary-action">
-            Projektblätter anzeigen
-        </a>
-    </header>
-
     <form method="post" enctype="multipart/form-data" class="cps-form">
         {% csrf_token %}
-        {{ form.non_field_errors }}
+
+        <header class="cps-hero">
+            <div>
+                <nav class="cps-breadcrumb" aria-label="Brotkrumennavigation">
+                    <a href="{% url 'home' %}">Startseite</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="{% url 'project_list' %}">Projekte</a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page">Neues Blatt</span>
+                </nav>
+                <p class="cps-kicker">Projektdokumentation</p>
+                <h1>Projektblatt erstellen</h1>
+                <p class="cps-subtitle">
+                    Erstellen Sie ein vollständiges Projektblatt mit Stammdaten, Kosten,
+                    technischen Kennzahlen und Projektfotos an einem Ort.
+                </p>
+            </div>
+            <div class="cps-header-actions">
+                <a href="{% url 'project_list' %}" class="cps-btn cps-btn-ghost">Abbrechen</a>
+                <button type="submit" class="cps-btn cps-btn-primary">Projektblatt speichern</button>
+            </div>
+        </header>
+
+        {% if form.non_field_errors %}
+        <div class="cps-form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
 
         <div class="cps-layout">
-
             <main class="cps-main">
-
-                <!-- DOCUMENT SETTINGS -->
-                <section class="cps-card cps-card-highlight">
-                    <div class="cps-card-title-row">
-                        <h2>Dokumenteneinstellungen</h2>
-                        <span class="cps-chip">Pflichtfeld</span>
-                    </div>
-
+                <section id="sec-dokument" class="cps-card cps-card-highlight" aria-labelledby="heading-dokument">
+                    <header class="cps-card-title-row">
+                        <span class="cps-section-number" aria-hidden="true">1</span>
+                        <h2 id="heading-dokument">Dokumenteneinstellungen</h2>
+                        <p class="cps-required-note"><span aria-hidden="true">*</span> Pflichtfeld</p>
+                    </header>
                     <div class="cps-grid cps-grid-2">
-                        <div class="cps-field">
-                            <label for="{{ form.language.id_for_label }}">Dokumentsprache</label>
+                        <div class="cps-field cps-span-2">
+                            <label for="{{ form.language.id_for_label }}">
+                                Dokumentsprache{% if form.language.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}
+                            </label>
                             {{ form.language }}
-
-                            <p class="cps-help">
-                                Wählen Sie die Sprache für die generierten Projektdokumente aus.
-                            </p>
+                            {{ form.language.errors }}
+                            <p class="cps-help">Wählen Sie die Sprache für die generierten Projektdokumente aus.</p>
                         </div>
                     </div>
                 </section>
 
-                <!-- GENERAL INFORMATION -->
-                <section class="cps-card">
-
-                    <h2>Allgemeine Informationen</h2>
-
+                <section id="sec-allgemein" class="cps-card" aria-labelledby="heading-allgemein">
+                    <header class="cps-card-title-row">
+                        <span class="cps-section-number" aria-hidden="true">2</span>
+                        <h2 id="heading-allgemein">Allgemeine Informationen</h2>
+                    </header>
                     <div class="cps-grid cps-grid-2">
-
                         <div class="cps-field">
-                            <label for="{{ form.project_number.id_for_label }}">Projektnummer</label>
+                            <label for="{{ form.project_number.id_for_label }}">Projektnummer{% if form.project_number.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.project_number }}
+                            {{ form.project_number.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.heading.id_for_label }}">Überschrift</label>
+                            <label for="{{ form.heading.id_for_label }}">Überschrift{% if form.heading.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.heading }}
+                            {{ form.heading.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.project_title.id_for_label }}">Projekttitel</label>
+                            <label for="{{ form.project_title.id_for_label }}">Projekttitel{% if form.project_title.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.project_title }}
+                            {{ form.project_title.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.country.id_for_label }}">Land</label>
+                            <label for="{{ form.country.id_for_label }}">Land{% if form.country.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.country }}
+                            {{ form.country.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.location.id_for_label }}">Standort</label>
+                            <label for="{{ form.location.id_for_label }}">Standort{% if form.location.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.location }}
+                            {{ form.location.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.client_info.id_for_label }}">Auftraggeber</label>
+                            <label for="{{ form.client_info.id_for_label }}">Auftraggeber{% if form.client_info.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.client_info }}
+                            {{ form.client_info.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.financier.id_for_label }}">Finanzierung</label>
+                            <label for="{{ form.financier.id_for_label }}">Finanzierung{% if form.financier.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.financier }}
+                            {{ form.financier.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.object_name.id_for_label }}">Objektbezeichnung</label>
+                            <label for="{{ form.object_name.id_for_label }}">Objektbezeichnung{% if form.object_name.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.object_name }}
+                            {{ form.object_name.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht</label>
+                            <label for="{{ form.performance_short.id_for_label }}">Leistungsübersicht{% if form.performance_short.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.performance_short }}
                             {{ form.performance_short.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung</label>
+                            <label for="{{ form.task_description.id_for_label }}">Aufgabenbeschreibung{% if form.task_description.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.task_description }}
                             {{ form.task_description.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung</label>
+                            <label for="{{ form.performance_description.id_for_label }}">Leistungsbeschreibung{% if form.performance_description.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.performance_description }}
                             {{ form.performance_description.errors }}
                         </div>
-
                     </div>
                 </section>
 
-                <!-- TIMELINE -->
-                <section class="cps-card">
-
-                    <h2>Projektzeitraum und Kosten</h2>
-
+                <section id="sec-zeitraum" class="cps-card" aria-labelledby="heading-zeitraum">
+                    <header class="cps-card-title-row">
+                        <span class="cps-section-number" aria-hidden="true">3</span>
+                        <h2 id="heading-zeitraum">Projektzeitraum und Kosten</h2>
+                    </header>
                     <div class="cps-subgroup">
-
                         <h3>Projektlaufzeit</h3>
-
                         <div class="cps-grid cps-grid-3">
-
                             <div class="cps-field">
-                                <label for="{{ form.date_from.id_for_label }}">Projektbeginn</label>
+                                <label for="{{ form.date_from.id_for_label }}">Projektbeginn{% if form.date_from.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.date_from }}
+                                {{ form.date_from.errors }}
                             </div>
-
                             <div class="cps-field">
-                                <label for="{{ form.date_until.id_for_label }}">Projektende</label>
+                                <label for="{{ form.date_until.id_for_label }}">Projektende{% if form.date_until.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.date_until }}
+                                {{ form.date_until.errors }}
                             </div>
-
                             <div class="cps-field">
-                                <label for="{{ form.processing_periods_months.id_for_label }}">Dauer (Monate)</label>
+                                <label for="{{ form.processing_periods_months.id_for_label }}">Dauer (Monate){% if form.processing_periods_months.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.processing_periods_months }}
+                                {{ form.processing_periods_months.errors }}
                             </div>
-
                         </div>
                     </div>
-
                     <div class="cps-subgroup">
-
                         <h3>Honorare</h3>
-
                         <div class="cps-grid cps-grid-2">
-
                             <div class="cps-field">
-                                <label for="{{ form.total_fee.id_for_label }}">Gesamthonorar</label>
+                                <label for="{{ form.total_fee.id_for_label }}">Gesamthonorar{% if form.total_fee.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.total_fee }}
+                                {{ form.total_fee.errors }}
                             </div>
-
                             <div class="cps-field">
-                                <label for="{{ form.fee_kocks.id_for_label }}">KOCKS-Honorar</label>
+                                <label for="{{ form.fee_kocks.id_for_label }}">KOCKS-Honorar{% if form.fee_kocks.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_kocks }}
+                                {{ form.fee_kocks.errors }}
                             </div>
-
                             <div class="cps-field">
-                                <label for="{{ form.fee_planning.id_for_label }}">Planungshonorar</label>
+                                <label for="{{ form.fee_planning.id_for_label }}">Planungshonorar{% if form.fee_planning.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_planning }}
+                                {{ form.fee_planning.errors }}
                             </div>
-
                             <div class="cps-field">
-                                <label for="{{ form.fee_construction.id_for_label }}">Honorar Bauüberwachung</label>
+                                <label for="{{ form.fee_construction.id_for_label }}">Honorar Bauüberwachung{% if form.fee_construction.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                                 {{ form.fee_construction }}
+                                {{ form.fee_construction.errors }}
                             </div>
-
                         </div>
                     </div>
-
                 </section>
 
-                <!-- TECHNICAL -->
-                <section class="cps-card">
-
-                    <h2>Technische Daten und Projektteam</h2>
-
+                <section id="sec-technik" class="cps-card" aria-labelledby="heading-technik">
+                    <header class="cps-card-title-row">
+                        <span class="cps-section-number" aria-hidden="true">4</span>
+                        <h2 id="heading-technik">Technische Daten und Projektteam</h2>
+                    </header>
                     <div class="cps-grid cps-grid-2">
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte</label>
+                            <label for="{{ form.tech_value_header.id_for_label }}">Technische Kennwerte{% if form.tech_value_header.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.tech_value_header }}
                             {{ form.tech_value_header.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben</label>
+                            <label for="{{ form.tech_value_text.id_for_label }}">Technische Angaben{% if form.tech_value_text.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.tech_value_text }}
                             {{ form.tech_value_text.errors }}
                         </div>
-
                     </div>
-
-                    <div class="cps-grid cps-grid-4">
-
+                    <div class="cps-grid cps-grid-4 cps-grid-spaced">
                         <div class="cps-field">
-                            <label for="{{ form.staff_total.id_for_label }}">Gesamtpersonal</label>
+                            <label for="{{ form.staff_total.id_for_label }}">Gesamtpersonal{% if form.staff_total.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.staff_total }}
+                            {{ form.staff_total.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.staff_kocks.id_for_label }}">KOCKS-Mitarbeiter</label>
+                            <label for="{{ form.staff_kocks.id_for_label }}">KOCKS-Mitarbeiter{% if form.staff_kocks.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.staff_kocks }}
+                            {{ form.staff_kocks.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.man_months_total.id_for_label }}">Gesamt-Personenmonate</label>
+                            <label for="{{ form.man_months_total.id_for_label }}">Gesamt-Personenmonate{% if form.man_months_total.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.man_months_total }}
+                            {{ form.man_months_total.errors }}
                         </div>
-
                         <div class="cps-field">
-                            <label for="{{ form.man_months_kocks.id_for_label }}">KOCKS-Personenmonate</label>
+                            <label for="{{ form.man_months_kocks.id_for_label }}">KOCKS-Personenmonate{% if form.man_months_kocks.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.man_months_kocks }}
+                            {{ form.man_months_kocks.errors }}
                         </div>
-
                     </div>
-
-                    <div class="cps-grid cps-grid-2">
-
+                    <div class="cps-grid cps-grid-2 cps-grid-spaced">
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.senior_staff_names.id_for_label }}">Projektleitung</label>
+                            <label for="{{ form.senior_staff_names.id_for_label }}">Projektleitung{% if form.senior_staff_names.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.senior_staff_names }}
+                            {{ form.senior_staff_names.errors }}
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.partner_companies.id_for_label }}">Partnerunternehmen</label>
+                            <label for="{{ form.partner_companies.id_for_label }}">Partnerunternehmen{% if form.partner_companies.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.partner_companies }}
+                            {{ form.partner_companies.errors }}
                         </div>
-
                     </div>
-
                 </section>
 
-                <!-- PHOTOS -->
-                <section class="cps-card">
-
-                    <h2>Fotos und Bildbeschreibungen</h2>
-
+                <section id="sec-fotos" class="cps-card" aria-labelledby="heading-fotos">
+                    <header class="cps-card-title-row">
+                        <span class="cps-section-number" aria-hidden="true">5</span>
+                        <h2 id="heading-fotos">Fotos und Bildbeschreibungen</h2>
+                    </header>
                     <div class="cps-alert">
                         <strong>Die Reihenfolge der hochgeladenen Bilder wird für die Dokumentenerstellung verwendet.</strong>
-
-                        <p>
-                            Laden Sie alle Bilder gleichzeitig hoch, damit die Reihenfolge erhalten bleibt.
-                        </p>
+                        <p>Laden Sie alle Bilder gleichzeitig hoch, damit die Reihenfolge erhalten bleibt.</p>
                     </div>
-
                     <div class="cps-grid cps-grid-2">
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.photos.id_for_label }}">Bilder hochladen</label>
-                            {{ form.photos }}
-
-                            <p class="cps-help">
-                                Sie können mehrere Bilder gleichzeitig auswählen.
-                            </p>
+                            <label for="{{ form.photos.id_for_label }}">Projektfotos hochladen</label>
+                            <div class="cps-upload-zone">
+                                <p>Wählen Sie mehrere Projektfotos gleichzeitig aus.</p>
+                                {{ form.photos }}
+                            </div>
+                            {{ form.photos.errors }}
+                            <p class="cps-help">Unterstützt werden gängige Bildformate.</p>
                         </div>
-
                         <div class="cps-field cps-span-2">
-                            <label for="{{ form.captions.id_for_label }}">Bildbeschreibungen</label>
+                            <label for="{{ form.captions.id_for_label }}">Bildbeschreibungen{% if form.captions.field.required %} <span class="cps-required" aria-hidden="true">*</span>{% endif %}</label>
                             {{ form.captions }}
-
-                            <p class="cps-help">
-                                Geben Sie eine Bildbeschreibung pro Zeile ein.
-                            </p>
+                            {{ form.captions.errors }}
+                            <p class="cps-help">Geben Sie eine Bildbeschreibung pro Zeile ein.</p>
                         </div>
-
                     </div>
-
                 </section>
-
-                <div class="cps-actions">
-                    <a href="{% url 'project_list' %}" class="cps-btn cps-btn-ghost">
-                        Abbrechen
-                    </a>
-
-                    <button type="submit" class="cps-btn cps-btn-primary">
-                        Projektblatt speichern
-                    </button>
-                </div>
-
             </main>
 
-            <aside class="cps-side">
-
+            <aside class="cps-side" aria-label="Formularhilfe und Navigation">
                 <section class="cps-card cps-side-card">
-
-                    <h3>Checkliste</h3>
-
+                    <h2>Abschnittsübersicht</h2>
+                    <nav class="cps-side-nav" aria-label="Formularabschnitte">
+                        <a class="cps-nav-link" href="#sec-dokument">1. Dokumenteneinstellungen</a>
+                        <a class="cps-nav-link" href="#sec-allgemein">2. Allgemeine Informationen</a>
+                        <a class="cps-nav-link" href="#sec-zeitraum">3. Projektzeitraum und Kosten</a>
+                        <a class="cps-nav-link" href="#sec-technik">4. Technische Daten und Projektteam</a>
+                        <a class="cps-nav-link" href="#sec-fotos">5. Fotos und Bildbeschreibungen</a>
+                    </nav>
+                </section>
+                <section class="cps-card cps-side-card">
+                    <h2>Checkliste</h2>
                     <ul>
                         <li>Dokumentsprache auswählen.</li>
                         <li>Projekt- und Kundendaten erfassen.</li>
-                        <li>Projektzeitraum überprüfen.</li>
-                        <li>Honorare und Personaldaten ergänzen.</li>
-                        <li>Alle Bilder in der gewünschten Reihenfolge hochladen.</li>
+                        <li>Laufzeit und Honorare prüfen.</li>
+                        <li>Kennwerte und Personaldaten ergänzen.</li>
+                        <li>Fotos in gewünschter Reihenfolge hochladen und beschriften.</li>
                     </ul>
-
                 </section>
-
                 <section class="cps-card cps-side-card cps-tone">
-
-                    <h3>Tipp</h3>
-
-                    <p>
-                        Verwenden Sie kurze und prägnante Formulierungen
-                        in den Zusammenfassungen und strukturieren Sie
-                        technische Angaben zeilenweise für optimale
-                        PDF- und Word-Exporte.
-                    </p>
-
+                    <h2>Tipp</h2>
+                    <p>Verwenden Sie kurze und prägnante Formulierungen in den Zusammenfassungen und strukturieren Sie technische Angaben übersichtlich für optimale PDF- und Word-Exporte.</p>
                 </section>
-
             </aside>
-
         </div>
 
+        <footer class="cps-sticky-actions">
+            <p>Mit <span class="cps-required" aria-hidden="true">*</span> markierte Felder sind Pflichtfelder.</p>
+            <div class="cps-actions">
+                <a href="{% url 'project_list' %}" class="cps-btn cps-btn-ghost">Abbrechen</a>
+                <button type="submit" class="cps-btn cps-btn-primary">Projektblatt speichern</button>
+            </div>
+        </footer>
     </form>
-
 </div>
 {% endblock %}
