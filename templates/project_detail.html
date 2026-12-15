@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load static i18n custom_filters %}
 {% block title %}Projektblatt {{ project.project_number }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'delete_project_sheet.css' %}">
+{% endblock %}
 {% block content %}
 <div class="pd-shell">
   <div class="pd-breadcrumb"><a href="{% url 'home' %}">Startseite</a> / <a href="{% url 'project_list' %}">Projekte</a> / {{ project.project_number }} <a class="pd-back" href="{% url 'project_list' %}">← Zurück zur Projektliste</a></div>
@@ -50,7 +53,7 @@
 <a id="pdf-view-link" class="pd-btn" href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer">PDF anzeigen</a>
 <a id="pdf-export-link" class="pd-btn" href="{% url 'export_project_pdf' project.id %}">PDF exportieren</a>
 <button class="pd-btn" disabled>Word exportieren</button>
-{% if can_delete %}<a class="pd-btn pd-danger" href="{% url 'delete_project_sheet' project.id %}">Projekt löschen</a>{% endif %}
+{% if can_delete %}<button id="delete-project-trigger" type="button" class="pd-btn pd-danger" aria-haspopup="dialog" aria-controls="delete-project-dialog">Projekt löschen</button>{% endif %}
 </section>
 <section class="pd-card pd-pdf-settings" data-default-font="{{ pdf_default_font }}" data-default-size="{{ pdf_default_font_size }}" data-default-hyphenation="{{ pdf_default_hyphenation|yesno:'1,0' }}" data-available-label="{% translate 'Schriftart verfügbar' %}" data-fallback-label="{% translate 'Ersatzschriftart wird verwendet' %}" data-availability-unknown-label="{% translate 'Serverseitige Schriftverfügbarkeit konnte nicht ermittelt werden' %}">
 <h2>PDF-Einstellungen</h2><div class="pd-pdf-controls"><div><label for="pdf-font">Schriftart</label><select id="pdf-font" name="font">{% for group in pdf_font_groups %}<optgroup label="{{ group.label }}">{% for font in group.fonts %}<option value="{{ font.id }}" data-font-stack="{{ font.css_stack }}" data-available="{{ font.available|yesno:'true,false' }}" data-availability-known="{{ font.availability_known|yesno:'true,false' }}" data-fallback="{{ font.actual_fallback|default:'' }}" {% if font.id == pdf_settings.font_id %}selected{% endif %}>{{ font.display_name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div><div><label for="pdf-font-size">Schriftgröße</label><select id="pdf-font-size" name="font_size">{% for size in pdf_font_sizes %}<option value="{{ size }}" {% if size == pdf_settings.font_size %}selected{% endif %}>{{ size }} pt</option>{% endfor %}</select></div></div>
@@ -58,6 +61,7 @@
 {% if project.captions %}<section class="pd-card"><h2>Bildbeschreibungen</h2><ol class="pd-captions-list">{% for caption in project.captions|split_lines %}<li>{{ caption }}</li>{% endfor %}</ol></section>{% endif %}
 </aside></div><footer class="pd-footer">Kocks Ingenieure · Projektarbeitsbereich <a href="{% url 'project_list' %}">Alle Projekte</a></footer>
 <dialog class="pd-lightbox" id="lightboxModal" aria-label="Projektbild"><button type="button" class="pd-lightbox-close" aria-label="Schließen">×</button><img id="lightboxImage" alt="Projektbild"></dialog>
+{% if can_delete %}<dialog class="pd-delete-dialog" id="delete-project-dialog" aria-labelledby="delete-project-heading" aria-modal="true">{% include "partials/delete_project_confirmation.html" with in_modal=True %}</dialog>{% endif %}
 </div>
 {% endblock %}
 {% block extra_js %}
@@ -73,6 +77,13 @@
  root.querySelectorAll('.pd-photo-open').forEach(button => button.addEventListener('click', () => {const img=button.querySelector('img'); image.src=img.src; image.alt=img.alt; modal.showModal();}));
  modal.querySelector('button').addEventListener('click', () => modal.close());
  modal.addEventListener('click', e => {if(e.target===modal) modal.close();});
+ const deleteDialog = root.querySelector('#delete-project-dialog'), deleteTrigger = root.querySelector('#delete-project-trigger');
+ const deleteCancel = deleteDialog && deleteDialog.querySelector('[data-delete-dialog-close]');
+ if (deleteDialog && deleteTrigger && deleteCancel) {
+   deleteTrigger.addEventListener('click', () => deleteDialog.showModal());
+   deleteCancel.addEventListener('click', () => deleteDialog.close());
+   deleteDialog.addEventListener('click', e => {if(e.target===deleteDialog) deleteDialog.close();});
+ }
  const settings=root.querySelector('.pd-pdf-settings'), font=root.querySelector('#pdf-font'), size=root.querySelector('#pdf-font-size'), hyphen=root.querySelector('#pdf-hyphenation'), preview=root.querySelector('#pdf-preview-text'), status=root.querySelector('#pdf-font-status');
  function update(){
    const selected=font.selectedOptions[0]; if(!selected || !size.value) return;

@@ -1,0 +1,62 @@
+<section class="pd-delete-card" aria-labelledby="delete-project-heading" aria-describedby="delete-project-warning">
+    <header class="pd-delete-header">
+        <span class="pd-delete-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/>
+            </svg>
+        </span>
+        <div>
+            <p class="pd-delete-eyebrow">Endgültige Aktion</p>
+            <h1 class="pd-delete-title" id="delete-project-heading">Projekt löschen</h1>
+            <p class="pd-delete-intro">Möchten Sie dieses Projektblatt wirklich dauerhaft löschen?</p>
+        </div>
+    </header>
+
+    <div class="pd-delete-warning" id="delete-project-warning" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2.1h16a1.4 1.4 0 0 0 1.2-2.1L12 3Z"/>
+            <path d="M12 9v4m0 3h.01"/>
+        </svg>
+        <p>
+            <strong>Diese Aktion kann nicht rückgängig gemacht werden.</strong>
+            Alle Projektdaten sowie die zugehörigen Bilder werden dauerhaft gelöscht und können nicht wiederhergestellt werden.
+        </p>
+    </div>
+
+    <div class="pd-delete-details">
+        <h2>Zu löschendes Projekt</h2>
+        <dl>
+            <div class="pd-delete-detail pd-delete-detail-number">
+                <dt>Projektnummer</dt>
+                <dd>{{ project.project_number }}</dd>
+            </div>
+            <div class="pd-delete-detail">
+                <dt>Land</dt>
+                <dd>{{ project.country|default:"—" }}</dd>
+            </div>
+            <div class="pd-delete-detail pd-delete-detail-wide">
+                <dt>Projekttitel</dt>
+                <dd>{{ project.project_title }}</dd>
+            </div>
+            <div class="pd-delete-detail pd-delete-detail-wide">
+                <dt>Erstellt am</dt>
+                <dd>{{ project.created_at|date:"d.m.Y, H:i" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <form method="post" action="{% url 'delete_project_sheet' project.id %}" class="pd-delete-actions">
+        {% csrf_token %}
+        {% if in_modal %}
+        <button type="button" class="pd-delete-button pd-delete-cancel" data-delete-dialog-close>Abbrechen</button>
+        {% else %}
+        <a href="{% url 'project_detail' project.id %}" class="pd-delete-button pd-delete-cancel">Abbrechen</a>
+        {% endif %}
+        <button type="submit" class="pd-delete-button pd-delete-confirm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/>
+            </svg>
+            Projekt endgültig löschen
+        </button>
+    </form>
+</section>

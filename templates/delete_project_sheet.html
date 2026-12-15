@@ -3,75 +3,23 @@
 
 {% block title %}Projekt {{ project.project_number }} löschen{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'delete_project_sheet.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="pd-shell">
-    <div style="max-width: 600px; margin: 60px auto; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-
-        <h1 style="color: #dc3545; margin-bottom: 20px;">
-            ⚠️ Projekt löschen
-        </h1>
-
-        <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; padding: 15px; margin-bottom: 30px;">
-            <p style="margin: 0; color: #721c24;">
-                <strong>Warnung:</strong>
-                Diese Aktion kann nicht rückgängig gemacht werden.
-                Alle Projektdaten sowie die zugehörigen Bilder werden dauerhaft gelöscht.
-            </p>
-        </div>
-
-        <div style="background: #f5f5f5; padding: 20px; border-radius: 4px; margin-bottom: 30px;">
-
-            <h3 style="margin-top: 0;">Projektdetails</h3>
-
-            <p>
-                <strong>Projektnummer:</strong>
-                {{ project.project_number }}
-            </p>
-
-            <p>
-                <strong>Projekttitel:</strong>
-                {{ project.project_title }}
-            </p>
-
-            <p>
-                <strong>Land:</strong>
-                {{ project.country }}
-            </p>
-
-            <p>
-                <strong>Erstellt am:</strong>
-                {{ project.created_at|date:"d.m.Y H:i" }}
-            </p>
-
-        </div>
-
-        <p style="margin-bottom: 30px; color: #666;">
-            Möchten Sie dieses Projekt wirklich löschen?
-        </p>
-
-        <form method="POST" style="display: flex; gap: 10px;">
-            {% csrf_token %}
-
-            <button
-                type="submit"
-                class="pd-btn"
-                style="background-color: #dc3545; color: white; flex: 1; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
-
-                Ja, Projekt löschen
-
-            </button>
-
-            <a
-                href="{% url 'project_detail' project.id %}"
-                class="pd-btn pd-btn-outline"
-                style="flex: 1; padding: 12px; border: 1px solid #417690; border-radius: 4px; text-align: center; text-decoration: none; color: #417690;">
-
-                Abbrechen
-
-            </a>
-
-        </form>
-
-    </div>
+<div class="pd-shell pd-delete-shell">
+    <nav class="pd-delete-breadcrumb" aria-label="Brotkrumennavigation">
+        <a href="{% url 'home' %}">Startseite</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'project_list' %}">Projekte</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'project_detail' project.id %}">{{ project.project_number }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Projekt löschen</span>
+    </nav>
+    <main class="pd-delete-main">
+        {% include "partials/delete_project_confirmation.html" %}
+    </main>
 </div>
 {% endblock %}
