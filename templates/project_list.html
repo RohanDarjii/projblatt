@@ -1,380 +1,44 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% load static %}
-
-{% block title %}Projektblätter{% endblock %}
-
+{% block title %}Projektblätter | Blatt Portal{% endblock %}
 {% block content %}
-
-<div class="container">
-
-    <h2>Projektblätter</h2>
-
-    <!-- 🔍 LIVE SEARCH INPUT (full width) -->
-    <div class="live-search-container">
-        <input
-            type="text"
-            id="live-search-input"
-            placeholder="🔍 Live-Suche: Projektnummer, Projekttitel, Land oder Standort..."
-            class="live-search-input"
-            autocomplete="off"
-            data-search-url="{% url 'search_projects_ajax' %}"
-        />
-        <span id="search-results-count" class="search-results-count"></span>
+<section class="pb-list" data-search-url="{% url 'search_projects_ajax' %}" data-detail-url="{% url 'project_detail' 0 %}">
+  <div class="pb-list-inner">
+    <div class="pb-list-breadcrumb"><a href="{% url 'home' %}">Startseite</a> <span aria-hidden="true">›</span> Projektblätter</div>
+    <header class="pb-list-header">
+      <div><h1>Projektblätter <span class="pb-list-badge" id="project-count-text" aria-live="polite">{{ projects.paginator.count }}</span></h1><p>Durchsuchen, filtern und verwalten Sie alle gespeicherten Projektblätter.</p></div>
+      <div class="pb-list-toggle" role="group" aria-label="Ansichtsmodus"><button type="button" id="view-table-btn" aria-pressed="true">☰ Liste</button><button type="button" id="view-grid-btn" aria-pressed="false">▦ Karten</button></div>
+    </header>
+    <section class="pb-list-toolbar" aria-label="Suche und Filter">
+      <form method="get" id="filter-form" class="pb-list-filters">
+        <div class="pb-list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input type="search" id="live-search-input" aria-label="Live-Suche" placeholder="Live-Suche: Projektnummer, Projekttitel, Land oder Standort..." autocomplete="off"></div>
+        <select name="country" aria-label="Land filtern"><option value="">Alle Länder</option>{% for c in countries %}<option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+        <select name="language" aria-label="Sprache filtern"><option value="">Alle Sprachen</option>{% for code, name in languages %}<option value="{{ code }}" {% if code == selected_language %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        <button class="pb-list-primary" type="submit">Filtern</button><a class="pb-list-button" href="{% url 'project_list' %}">Zurücksetzen</a>
+      </form>
+      <div class="pb-list-active" id="active-filter-bar" hidden><span>Aktive Filter:</span><div id="active-filter-chips"></div><span id="search-results-count" role="status"></span></div>
+    </section>
+    <div id="table-view-container" class="pb-list-table-wrap">
+      <table class="pb-list-table"><thead><tr><th scope="col">Projektnummer</th><th scope="col">Projekttitel</th><th scope="col">Land</th><th scope="col">Standort</th><th scope="col">Sprache</th><th scope="col">Startdatum</th><th scope="col">Enddatum</th><th scope="col">Bilder</th><th scope="col" aria-label="Aktionen"></th></tr></thead>
+      <tbody id="projects-tbody">{% for project in projects %}<tr data-project-row><td><span class="pb-list-number">{{ project.project_number }}</span></td><td><a class="pb-list-title" href="{% url 'project_detail' project.id %}">{{ project.project_title }}</a></td><td>{{ project.country|default:'—' }}</td><td>{{ project.location|default:'—' }}</td><td><span class="pb-list-badge">{{ project.get_language_display }}</span></td><td>{{ project.date_from|default:'—' }}</td><td>{{ project.date_until|default:'—' }}</td><td>{{ project.images.count }}</td><td><a class="pb-list-open" href="{% url 'project_detail' project.id %}" aria-label="Projekt anzeigen">›</a></td></tr>{% endfor %}</tbody></table>
     </div>
-
-    <!-- 🔍 ADVANCED FILTER FORM -->
-    <form method="get" class="filter-form" id="filter-form">
-        <div class="filter-row">
-
-            <!-- Country Filter -->
-            <select name="country" class="filter-select">
-                <option value="">Alle Länder</option>
-                {% for c in countries %}
-                    <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>
-                        {{ c }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <!-- Language Filter -->
-            <select name="language" class="filter-select">
-                <option value="">Alle Sprachen</option>
-                {% for code, name in languages %}
-                    <option value="{{ code }}" {% if code == selected_language %}selected{% endif %}>
-                        {{ name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <button type="submit">Filtern</button>
-            <a href="{% url 'project_list' %}">Zurücksetzen</a>
-        </div>
-    </form>
-
-    <!-- 📋 PROJECT TABLE -->
-    <table class="project-table">
-        <thead>
-            <tr>
-                <th>Projektnummer</th>
-                <th>Projekttitel</th>
-                <th>Land</th>
-                <th>Standort</th>
-                <th>Sprache</th>
-                <th>Startdatum</th>
-                <th>Enddatum</th>
-                <th>Bilder</th>
-            </tr>
-        </thead>
-        <tbody id="projects-tbody">
-            {% for project in projects %}
-                <tr
-                    title="View project details"
-                    onclick="window.location.href='{% url 'project_detail' project.id %}'"
-                    style = "cursor: pointer;"
-                >
-                    <td>{{ project.project_number }}</td>
-                    <td>{{ project.project_title }}</td>
-                    <td>{{ project.country }}</td>
-                    <td>{{ project.location }}</td>
-                    <td>{{ project.get_language_display }}</td>
-                    <td>{{ project.date_from }}</td>
-                    <td>{{ project.date_until|default:"—" }}</td>
-                    <td>{{ project.images.count }}</td>
-                </tr>
-            {% empty %}
-                <tr class="empty-row" id="empty-row">
-                    <td colspan="8">Keine Projekte gefunden</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <!-- 📄 PAGINATION (shown for both normal and live search) -->
-    <div id="pagination-container">
-        <!-- Static pagination for normal page load -->
-        <div class="pagination" id="static-pagination-content">
-            {% if projects.has_other_pages %}
-            <nav aria-label="Page navigation">
-                <ul class="pagination-list">
-                    <!-- Previous Page -->
-                    {% if projects.has_previous %}
-                        <li class="pagination-item">
-                            <a href="?page=1{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="First page">« Erste</a>
-                        </li>
-                        <li class="pagination-item">
-                            <a href="?page={{ projects.previous_page_number }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Previous page">‹ Vorherige</a>
-                        </li>
-                    {% endif %}
-
-                    <!-- Page Numbers -->
-                    {% for num in projects.paginator.page_range %}
-                        {% if projects.number == num %}
-                            <li class="pagination-item active">
-                                <span class="pagination-link current">{{ num }}</span>
-                            </li>
-                        {% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}
-                            <li class="pagination-item">
-                                <a href="?page={{ num }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                                   class="pagination-link">{{ num }}</a>
-                            </li>
-                        {% endif %}
-                    {% endfor %}
-
-                    <!-- Next Page -->
-                    {% if projects.has_next %}
-                        <li class="pagination-item">
-                            <a href="?page={{ projects.next_page_number }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Next page">Nächste ›</a>
-                        </li>
-                        <li class="pagination-item">
-                            <a href="?page={{ projects.paginator.num_pages }}{% if selected_country %}&country={{ selected_country }}{% endif %}{% if selected_language %}&language={{ selected_language }}{% endif %}{% if search_project_number %}&project_number={{ search_project_number }}{% endif %}{% if search_project_title %}&project_title={{ search_project_title }}{% endif %}" 
-                               class="pagination-link" title="Last page">Letzte »</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
-            <p class="pagination-info">
-                Seite {{ projects.number }} von {{ projects.paginator.num_pages }}
-                (Gesamt: {{ projects.paginator.count }} Projekte)
-            </p>
-            {% endif %}
-        </div>
-
-        <!-- Dynamic pagination for live search (hidden initially) -->
-        <div class="pagination" id="dynamic-pagination-content" style="display:none;">
-            <nav aria-label="Page navigation">
-                <ul class="pagination-list" id="pagination-list">
-                    <!-- Pagination links will be populated here by JavaScript -->
-                </ul>
-            </nav>
-            <p class="pagination-info" id="pagination-info">
-                <!-- Pagination info will be populated here -->
-            </p>
-        </div>
+    <div id="card-view-container" class="pb-list-cards" hidden></div>
+    <section id="empty-state" class="pb-list-empty" {% if projects %}hidden{% endif %}><h2>Keine Projekte gefunden</h2><p>Passen Sie Ihre Suchbegriffe oder Filterkriterien an.</p><a class="pb-list-button" href="{% url 'project_list' %}">Filter zurücksetzen</a></section>
+    <p id="pb-list-error" role="alert" hidden></p>
+    <div class="pb-list-pagination" id="static-pagination-content">
+      <span>Seite {{ projects.number }} von {{ projects.paginator.num_pages }} (Gesamt: {{ projects.paginator.count }} Projekte)</span>
+      {% if projects.has_other_pages %}<div class="pb-list-pages" role="group" aria-label="Seitennavigation">
+      {% if projects.has_previous %}<a href="?page=1&amp;country={{ selected_country|default:''|urlencode }}&amp;language={{ selected_language|default:''|urlencode }}&amp;project_number={{ search_project_number|default:''|urlencode }}&amp;project_title={{ search_project_title|default:''|urlencode }}">« Erste</a><a href="?page={{ projects.previous_page_number }}&amp;country={{ selected_country|default:''|urlencode }}&amp;language={{ selected_language|default:''|urlencode }}&amp;project_number={{ search_project_number|default:''|urlencode }}&amp;project_title={{ search_project_title|default:''|urlencode }}">‹ Vorherige</a>{% endif %}
+      {% for num in projects.paginator.page_range %}{% if num == projects.number %}<span aria-current="page">{{ num }}</span>{% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}<a href="?page={{ num }}&amp;country={{ selected_country|default:''|urlencode }}&amp;language={{ selected_language|default:''|urlencode }}&amp;project_number={{ search_project_number|default:''|urlencode }}&amp;project_title={{ search_project_title|default:''|urlencode }}">{{ num }}</a>{% endif %}{% endfor %}
+      {% if projects.has_next %}<a href="?page={{ projects.next_page_number }}&amp;country={{ selected_country|default:''|urlencode }}&amp;language={{ selected_language|default:''|urlencode }}&amp;project_number={{ search_project_number|default:''|urlencode }}&amp;project_title={{ search_project_title|default:''|urlencode }}">Nächste ›</a><a href="?page={{ projects.paginator.num_pages }}&amp;country={{ selected_country|default:''|urlencode }}&amp;language={{ selected_language|default:''|urlencode }}&amp;project_number={{ search_project_number|default:''|urlencode }}&amp;project_title={{ search_project_title|default:''|urlencode }}">Letzte »</a>{% endif %}</div>{% endif %}
     </div>
-
-</div>
-
-<script>
-// Live Search with AJAX and Pagination
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('live-search-input');
-    const projectsTbody = document.getElementById('projects-tbody');
-    const staticPaginationContent = document.getElementById('static-pagination-content');
-    const dynamicPaginationContent = document.getElementById('dynamic-pagination-content');
-    const paginationList = document.getElementById('pagination-list');
-    const paginationInfo = document.getElementById('pagination-info');
-    const resultsCountSpan = document.getElementById('search-results-count');
-    const searchUrl = searchInput.getAttribute('data-search-url');
-    let searchTimeout;
-    let currentSearchQuery = '';
-
-    searchInput.addEventListener('input', function() {
-        clearTimeout(searchTimeout);
-        const query = this.value.trim();
-        currentSearchQuery = query;
-
-        // If query is empty, reload the page to show normal view
-        if (!query) {
-            location.reload();
-            return;
-        }
-
-        resultsCountSpan.textContent = '';
-        
-        // Hide static pagination, show dynamic pagination
-        staticPaginationContent.style.display = 'none';
-        dynamicPaginationContent.style.display = 'block';
-
-        // Debounce the search to avoid too many requests
-        searchTimeout = setTimeout(function() {
-            performLiveSearch(query, 1);
-        }, 300); // 300ms debounce
-    });
-
-    function performLiveSearch(query, page = 1) {
-        const url = new URL(searchUrl, window.location.origin);
-        url.searchParams.append('q', query);
-        url.searchParams.append('page', page);
-
-        fetch(url)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                updateTable(data.results, query);
-                updatePagination(data, query);
-                updateResultsCount(data.count);
-            })
-            .catch(error => {
-                console.error('Search error:', error);
-                projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Fehler bei der Suche: ' + error.message + '</td></tr>';
-                paginationList.innerHTML = '';
-                paginationInfo.textContent = '';
-            });
-    }
-
-    function updateTable(results, query) {
-        if (results.length === 0) {
-            projectsTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Keine Projekte entsprechen Ihrer Suche.</td></tr>';
-            return;
-        }
-
-        const rows = results.map(project => `
-            <tr
-                title="View project details"
-                onclick="window.location.href='{% url 'project_detail' 0 %}'.replace('0', ${project.id})"
-                style="cursor: pointer;"
-            >
-                <td>${escapeHtml(project.project_number)}</td>
-                <td>${highlightMatch(project.project_title, query)}</td>
-                <td>${escapeHtml(project.country)}</td>
-                <td>${escapeHtml(project.location)}</td>
-                <td>${escapeHtml(project.language)}</td>
-                <td>${project.date_from}</td>
-                <td>${project.date_until}</td>
-                <td>${project.images_count}</td>
-            </tr>
-        `).join('');
-
-        projectsTbody.innerHTML = rows;
-    }
-
-    function updatePagination(data, query) {
-        const currentPage = data.page;
-        const totalPages = data.total_pages;
-        const paginationHtml = [];
-
-        // First page link
-        if (data.has_previous) {
-            paginationHtml.push(`
-                <li class="pagination-item">
-                    <a href="#" class="pagination-link pagination-page" data-query="${escapeHtml(query)}" data-page="1" title="First page">« First</a>
-                </li>
-            `);
-            paginationHtml.push(`
-                <li class="pagination-item">
-                    <a href="#" class="pagination-link pagination-page" data-query="${escapeHtml(query)}" data-page="${data.previous_page}" title="Previous page">‹ Previous</a>
-                </li>
-            `);
-        }
-
-        // Page numbers
-        for (let i = 1; i <= totalPages; i++) {
-            if (i === currentPage) {
-                paginationHtml.push(`
-                    <li class="pagination-item active">
-                        <span class="pagination-link current">${i}</span>
-                    </li>
-                `);
-            } else if (i > currentPage - 3 && i < currentPage + 3) {
-                paginationHtml.push(`
-                    <li class="pagination-item">
-                        <a href="#" class="pagination-link pagination-page" data-query="${escapeHtml(query)}" data-page="${i}">${i}</a>
-                    </li>
-                `);
-            }
-        }
-
-        // Next page link
-        if (data.has_next) {
-            paginationHtml.push(`
-                <li class="pagination-item">
-                    <a href="#" class="pagination-link pagination-page" data-query="${escapeHtml(query)}" data-page="${data.next_page}" title="Next page">Next ›</a>
-                </li>
-            `);
-            paginationHtml.push(`
-                <li class="pagination-item">
-                    <a href="#" class="pagination-link pagination-page" data-query="${escapeHtml(query)}" data-page="${totalPages}" title="Last page">Last »</a>
-                </li>
-            `);
-        }
-
-        paginationList.innerHTML = paginationHtml.join('');
-        paginationInfo.textContent = `Page ${currentPage} of ${totalPages} (Total: ${data.count} projects)`;
-
-        // Add event listeners to pagination links
-        document.querySelectorAll('.pagination-page').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const page = this.getAttribute('data-page');
-                const query = this.getAttribute('data-query');
-                performLiveSearch(query, page);
-                window.scrollTo(0, 0); // Scroll to top
-            });
-        });
-    }
-
-    function updateResultsCount(count) {
-        const countText = count === 1 ? '1 Ergebnis' : `${count} Ergebnisse`;
-        resultsCountSpan.textContent = `• ${countText} gefunden`;
-    }
-
-    function highlightMatch(text, query) {
-        const regex = new RegExp(`(${query})`, 'gi');
-        return escapeHtml(text).replace(regex, '<mark>$1</mark>');
-    }
-
-    function escapeHtml(unsafe) {
-        return unsafe
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
-});
+    <div class="pb-list-pagination" id="dynamic-pagination-content" hidden><span id="pagination-info"></span><div class="pb-list-pages" id="pagination-list"></div></div>
+  </div>
+  <footer class="pb-list-footer"><span>Kocks Ingenieure · Projektarbeitsbereich</span><a href="{% url 'project_list' %}">Alle Projekte</a></footer>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'project_list.js' %}" defer>
+    
 </script>
-
-<style>
-/* Live Search Styles */
-.live-search-container {
-    margin: 20px 0 30px 0;
-    position: relative;
-}
-
-.live-search-input {
-    width: 100%;
-    padding: 18px 16px;
-    font-size: 16px;
-    border: 2px solid #ddd;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-    box-sizing: border-box;
-}
-
-.live-search-input:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
-}
-
-.search-results-count {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 14px;
-    color: #666;
-    pointer-events: none;
-}
-
-/* Highlight matched text */
-mark {
-    background-color: #fff3cd;
-    padding: 2px 4px;
-    border-radius: 2px;
-}
-
-/* Ensure pagination hides when searching */
-#pagination-container.hidden {
-    display: none;
-}
-</style>
-
 {% endblock %}
