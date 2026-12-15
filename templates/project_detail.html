@@ -1,350 +1,87 @@
 {% extends "base.html" %}
-{% load static %}
-{% load i18n %}
+{% load static i18n custom_filters %}
 {% block title %}Projektblatt {{ project.project_number }}{% endblock %}
-{% load custom_filters %}
 {% block content %}
 <div class="pd-shell">
-    <header class="pd-hero">
-        <div>
-            <p class="pd-kicker">Projektblatt Übersicht</p>
-            <h1>{{ project.project_title }}</h1>
-            <p class="pd-subtitle">{{ project.heading }} • {{ project.project_number }}</p>
-        </div>
-        <div class="pd-hero-meta">
-            <span>{{ project.country }}</span>
-            <span>{{ project.location }}</span>
-            <span>{{ project.get_language_display }}</span>
-        </div>
-    </header>
-
-    <section class="pd-stats-grid">
-        <article class="pd-stat-card">
-            <h3>Dauer</h3>
-            <p>{{ project.processing_periods_months|default:"-" }}</p>
-            <small>Monate</small>
-        </article>
-        <article class="pd-stat-card">
-            <h3>Gesamtgebühr</h3>
-            <p>{{ project.total_fee|default:"-" }}</p>
-            <small>Projektbudget</small>
-        </article>
-        <article class="pd-stat-card">
-            <h3>Gesamt Personal</h3>
-            <p>{{ project.staff_total|default:"-" }}</p>
-            <small>Menschen</small>
-        </article>
-        <article class="pd-stat-card">
-            <h3>Images</h3>
-            <p>{{ project.images.count }}</p>
-            <small>angehängte Fotos</small>
-        </article>
-    </section>
-
-    <div class="pd-layout">
-        <main class="pd-main">
-            <section class="pd-card">
-                <h2>Allgemeine Informationen</h2>
-                <div class="pd-info-grid">
-                    <div>
-                        <span class="pd-label">Projektnummer</span>
-                        <p>{{ project.project_number }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Objektname</span>
-                        <p>{{ project.object_name|default:"-" }}</p>
-                    </div>
-                    <div class="pd-span-2">
-                        <span class="pd-label">Kundendaten</span>
-                        <p>{{ project.client_info|linebreaksbr }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Finanzier</span>
-                        <p>{{ project.financier|default:"-" }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Erstellt am</span>
-                        <p>{{ project.created_at|date:"d M Y" }}</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="pd-card">
-                <h2>Beschreibungen</h2>
-                <div class="pd-stack">
-                    <div>
-                        <span class="pd-label">Leistungsübersicht</span>
-                        <div class="pd-rich-text">{{ project.performance_short|rich_text }}</div>
-                    </div>
-                    <div>
-                        <span class="pd-label">Aufgabenbeschreibung</span>
-                        <div class="pd-rich-text">{{ project.task_description|rich_text }}</div>
-                    </div>
-                    <div>
-                        <span class="pd-label">Leistungsbeschreibung</span>
-                        <div class="pd-rich-text">{{ project.performance_description|rich_text }}</div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="pd-card">
-                <h2>Zeitplan und Kosten</h2>
-                <div class="pd-info-grid">
-                    <div>
-                        <span class="pd-label">Start Datum</span>
-                        <p>{{ project.date_from|date:"d M Y" }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">End Datum</span>
-                        <p>{% if project.date_until %}{{ project.date_until|date:"d M Y" }}{% else %}-{% endif %}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Kocks gebühr</span>
-                        <p>{{ project.fee_kocks|default:"-" }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Planung gebühr</span>
-                        <p>{{ project.fee_planning|default:"-" }}</p>
-                    </div>
-                    <div class="pd-span-2">
-                        <span class="pd-label">Bauleitung gebühr</span>
-                        <p>{{ project.fee_construction|default:"-" }}</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="pd-card">
-                <h2>Technische und Team Daten</h2>
-                <div class="pd-info-grid">
-                    <div class="pd-span-2">
-                        <span class="pd-label">Technische Überschriften</span>
-                        <div class="pd-rich-text">{{ project.tech_value_header|rich_text }}</div>
-                    </div>
-                    <div class="pd-span-2">
-                        <span class="pd-label">Technische Werte</span>
-                        <div class="pd-rich-text">{{ project.tech_value_text|rich_text }}</div>
-                    </div>
-                    <div>
-                        <span class="pd-label">Kocks Staff</span>
-                        <p>{{ project.staff_kocks|default:"-" }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Gesamt Man-Months</span>
-                        <p>{{ project.man_months_total|default:"-" }}</p>
-                    </div>
-                    <div>
-                        <span class="pd-label">Kocks Man-Months</span>
-                        <p>{{ project.man_months_kocks|default:"-" }}</p>
-                    </div>
-                    <div class="pd-span-2">
-                        <span class="pd-label">Senior Staff</span>
-                        <p>{{ project.senior_staff_names|default:"-"|linebreaksbr }}</p>
-                    </div>
-                    <div class="pd-span-2">
-                        <span class="pd-label">Partner Unternehmen</span>
-                        <p>{{ project.partner_companies|default:"-"|linebreaksbr }}</p>
-                    </div>
-                </div>
-            </section>
-
-            {% if project.images.exists %}
-            <section class="pd-card">
-                <h2>Projektgalerie</h2>
-                <div class="pd-gallery">
-                    {% for image in project.images.all %}
-                        <figure class="pd-photo">
-                            <img src="{% url 'serve_project_image' image.id %}" alt="Project image {{ forloop.counter }}" class="gallery-img" onclick="openLightbox(this)">
-                            <figcaption>Bild {{ forloop.counter }}</figcaption>
-                        </figure>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endif %}
-
-            <!-- Lightbox Modal -->
-            <div id="lightboxModal" class="pd-lightbox-modal" onclick="closeLightboxOnBackdrop(event)">
-                <button class="pd-lightbox-close" onclick="closeLightbox()">×</button>
-                <img id="lightboxImage" src="" alt="Fullscreen image" class="pd-lightbox-img">
-            </div>
-        </main>
-
-        <aside class="pd-sidebar">
-            <section class="pd-card pd-sticky">
-                <h3>Schnelle Aktionen</h3>
-                {% if can_edit %}
-                <a href="{% url 'edit_project_sheet' project.id %}" class="pd-btn" style="background-color: #417690; color: white;">✎ Projekt bearbeiten </a>
-                {% endif %}
-                {% if can_delete %}
-                <a href="{% url 'delete_project_sheet' project.id %}" class="pd-btn" style="background-color: #dc3545; color: white;">🗑️ Projekt löschen</a>
-                {% endif %}
-                <a href="#" class="pd-btn pd-btn-disabled" aria-disabled="true">Word exportieren</a>
-                <a id="pdf-view-link" href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-outline">{% translate "PDF anzeigen" %}</a>
-                <a id="pdf-export-link" href="{% url 'export_project_pdf' project.id %}" class="pd-btn pd-btn-outline">{% translate "PDF exportieren" %}</a>
-                <a href="{% url 'project_list' %}" class="pd-btn pd-btn-outline">Zurück zur Projektliste</a>
-
-                <section class="pd-pdf-settings" aria-labelledby="pdf-settings-heading"
-                    data-default-font="{{ pdf_default_font }}"
-                    data-default-size="{{ pdf_default_font_size }}"
-                    data-default-hyphenation="{{ pdf_default_hyphenation|yesno:'1,0' }}"
-                    data-available-label="{% translate 'Schriftart verfügbar' %}"
-                    data-fallback-label="{% translate 'Ersatzschriftart wird verwendet' %}"
-                    data-availability-unknown-label="{% translate 'Serverseitige Schriftverfügbarkeit konnte nicht ermittelt werden' %}">
-                    <h4 id="pdf-settings-heading">{% translate "PDF-Einstellungen" %}</h4>
-                    <div class="pd-pdf-controls">
-                        <div>
-                            <label for="pdf-font">{% translate "Schriftart" %}</label>
-                            <select id="pdf-font" name="font">
-                                {% for group in pdf_font_groups %}
-                                <optgroup label="{{ group.label }}">
-                                    {% for font in group.fonts %}
-                                    <option value="{{ font.id }}"
-                                        data-font-stack="{{ font.css_stack }}"
-                                        data-available="{{ font.available|yesno:'true,false' }}"
-                                        data-availability-known="{{ font.availability_known|yesno:'true,false' }}"
-                                        data-fallback="{{ font.actual_fallback|default:'' }}"
-                                        {% if font.id == pdf_settings.font_id %}selected{% endif %}>
-                                        {{ font.display_name }}
-                                    </option>
-                                    {% endfor %}
-                                </optgroup>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pdf-font-size">{% translate "Schriftgröße" %}</label>
-                            <select id="pdf-font-size" name="font_size">
-                                {% for size in pdf_font_sizes %}
-                                <option value="{{ size }}" {% if size == pdf_settings.font_size %}selected{% endif %}>
-                                    {{ size }} pt
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <label class="pd-pdf-toggle" for="pdf-hyphenation">
-                        <input id="pdf-hyphenation" name="hyphenation" type="checkbox"
-                            {% if pdf_settings.hyphenation %}checked{% endif %}>
-                        <span>{% translate "Automatische Silbentrennung" %}</span>
-                    </label>
-                    <p id="pdf-font-status" class="pd-pdf-status" aria-live="polite"></p>
-                    <button id="pdf-settings-reset" type="button" class="pd-pdf-reset">
-                        {% translate "Standardeinstellungen wiederherstellen" %}
-                    </button>
-
-                    <section class="pd-pdf-preview" aria-labelledby="pdf-preview-heading">
-                        <h5 id="pdf-preview-heading">{% translate "Schriftvorschau" %}</h5>
-                        <p id="pdf-preview-text" lang="{{ project.language }}">
-                            Die Planung und Durchführung von Infrastrukturprojekten erfolgt unter Berücksichtigung der technischen und wirtschaftlichen Anforderungen.
-                        </p>
-                        <p class="pd-pdf-preview-note">
-                            {% translate "Die Vorschau ist browserabhängig und kann von der serverseitigen PDF-Darstellung abweichen." %}
-                        </p>
-                    </section>
-                </section>
-            </section>
-
-            {% if project.captions %}
-            <section class="pd-card">
-    <h3>Bildbeschreibungen</h3>
-
-    <ol class="pd-captions-list">
-        {% for caption in project.captions|split_lines %}
-            <li>{{ caption }}</li>
-        {% endfor %}
-    </ol>
+  <div class="pd-breadcrumb"><a href="{% url 'home' %}">Startseite</a> / <a href="{% url 'project_list' %}">Projekte</a> / {{ project.project_number }} <a class="pd-back" href="{% url 'project_list' %}">← Zurück zur Projektliste</a></div>
+  <header class="pd-hero"><div class="pd-hero-row"><div><p class="pd-kicker">Projektblatt Übersicht · {{ project.project_number }}</p><h1>{{ project.project_title }}</h1><p class="pd-subtitle">{{ project.heading }}</p></div><div class="pd-hero-meta"><span>{{ project.country }}</span><span>{{ project.location }}</span><span>{{ project.get_language_display }}</span></div></div>
+  <div class="pd-tabs" role="group" aria-label="Abschnitte">
+    <button type="button" data-section="all" aria-pressed="true">Alle</button><button type="button" data-section="general" aria-pressed="false">Allgemeine Informationen</button><button type="button" data-section="descriptions" aria-pressed="false">Beschreibungen</button><button type="button" data-section="schedule" aria-pressed="false">Zeitplan und Kosten</button><button type="button" data-section="technical" aria-pressed="false">Technische Daten</button><button type="button" data-section="gallery" aria-pressed="false">Galerie</button>
+  </div></header>
+  <section class="pd-stats-grid" aria-label="Projektkennzahlen">
+    <article class="pd-stat-card"><h3>Dauer</h3><p>{{ project.processing_periods_months|default_if_none:"—" }}</p><small>Monate</small></article>
+    <article class="pd-stat-card"><h3>Gesamtgebühr</h3><p>{{ project.total_fee|default_if_none:"—" }}</p><small>Projektbudget</small></article>
+    <article class="pd-stat-card"><h3>Gesamtpersonal</h3><p>{{ project.staff_total|default_if_none:"—" }}</p><small>Personen</small></article>
+    <article class="pd-stat-card"><h3>Bilder</h3><p>{{ project.images.count }}</p><small>Angehängte Fotos</small></article>
+  </section>
+  <div class="pd-layout"><main class="pd-main">
+<section class="pd-card" data-panel="general"><h2>Allgemeine Informationen</h2><div class="pd-info-grid">
+<div class="pd-field"><span class="pd-label">Projektnummer</span><p>{{ project.project_number|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Objektname</span><p>{{ project.object_name|default_if_none:"—" }}</p></div>
+<div class="pd-span-2"><span class="pd-label">Kundendaten</span><p>{{ project.client_info|default:"—"|linebreaksbr }}</p></div>
+<div class="pd-field"><span class="pd-label">Finanzier</span><p>{{ project.financier|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Erstellt am</span><p>{{ project.created_at|date:"d.m.Y"|default:"—" }}</p></div>
+</div></section>
+<section class="pd-card" data-panel="descriptions"><h2>Beschreibungen</h2><div class="pd-info-grid">
+<div class="pd-span-2"><span class="pd-label">Leistungsübersicht</span><div class="pd-rich-text">{{ project.performance_short|rich_text }}</div></div>
+<div class="pd-span-2"><span class="pd-label">Aufgabenbeschreibung</span><div class="pd-rich-text">{{ project.task_description|rich_text }}</div></div>
+<div class="pd-span-2"><span class="pd-label">Leistungsbeschreibung</span><div class="pd-rich-text">{{ project.performance_description|rich_text }}</div></div>
+</div></section>
+<section class="pd-card" data-panel="schedule"><h2>Zeitplan und Kosten</h2><div class="pd-info-grid">
+<div class="pd-field"><span class="pd-label">Startdatum</span><p>{{ project.date_from|date:"d.m.Y"|default:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Enddatum</span><p>{{ project.date_until|date:"d.m.Y"|default:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Kocks-Gebühr</span><p>{{ project.fee_kocks|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Planungsgebühr</span><p>{{ project.fee_planning|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Bauleitungsgebühr</span><p>{{ project.fee_construction|default_if_none:"—" }}</p></div>
+</div></section>
+<section class="pd-card" data-panel="technical"><h2>Technische Daten und Projektteam</h2><div class="pd-info-grid">
+<div class="pd-span-2"><span class="pd-label">Technische Überschriften</span><div class="pd-rich-text">{{ project.tech_value_header|rich_text }}</div></div>
+<div class="pd-span-2"><span class="pd-label">Technische Werte</span><div class="pd-rich-text">{{ project.tech_value_text|rich_text }}</div></div>
+<div class="pd-field"><span class="pd-label">Kocks-Personal</span><p>{{ project.staff_kocks|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Gesamt-Personenmonate</span><p>{{ project.man_months_total|default_if_none:"—" }}</p></div>
+<div class="pd-field"><span class="pd-label">Kocks-Personenmonate</span><p>{{ project.man_months_kocks|default_if_none:"—" }}</p></div>
+<div class="pd-span-2"><span class="pd-label">Senior Staff</span><p>{{ project.senior_staff_names|default:"—"|linebreaksbr }}</p></div>
+<div class="pd-span-2"><span class="pd-label">Partnerunternehmen</span><p>{{ project.partner_companies|default:"—"|linebreaksbr }}</p></div>
+</div></section>
+<section class="pd-card" data-panel="gallery"><h2>Projektgalerie</h2><div class="pd-gallery">{% for image in project.images.all %}<figure class="pd-photo"><button type="button" class="pd-photo-open"><img loading="lazy" src="{% url 'serve_project_image' image.id %}" alt="Projektbild {{ forloop.counter }}"></button><figcaption>Bild {{ forloop.counter }}</figcaption></figure>{% empty %}<p>Keine Projektbilder vorhanden.</p>{% endfor %}</div></section>
+</main><aside class="pd-sidebar">
+<section class="pd-card pd-actions"><h2>Schnelle Aktionen</h2>
+{% if can_edit %}<a class="pd-btn pd-primary" href="{% url 'edit_project_sheet' project.id %}">✎ Projekt bearbeiten</a>{% endif %}
+<a id="pdf-view-link" class="pd-btn" href="{% url 'view_project_pdf' project.id %}" target="_blank" rel="noopener noreferrer">PDF anzeigen</a>
+<a id="pdf-export-link" class="pd-btn" href="{% url 'export_project_pdf' project.id %}">PDF exportieren</a>
+<button class="pd-btn" disabled>Word exportieren</button>
+{% if can_delete %}<a class="pd-btn pd-danger" href="{% url 'delete_project_sheet' project.id %}">Projekt löschen</a>{% endif %}
 </section>
-            {% endif %}
-        </aside>
-    </div>
+<section class="pd-card pd-pdf-settings" data-default-font="{{ pdf_default_font }}" data-default-size="{{ pdf_default_font_size }}" data-default-hyphenation="{{ pdf_default_hyphenation|yesno:'1,0' }}" data-available-label="{% translate 'Schriftart verfügbar' %}" data-fallback-label="{% translate 'Ersatzschriftart wird verwendet' %}" data-availability-unknown-label="{% translate 'Serverseitige Schriftverfügbarkeit konnte nicht ermittelt werden' %}">
+<h2>PDF-Einstellungen</h2><div class="pd-pdf-controls"><div><label for="pdf-font">Schriftart</label><select id="pdf-font" name="font">{% for group in pdf_font_groups %}<optgroup label="{{ group.label }}">{% for font in group.fonts %}<option value="{{ font.id }}" data-font-stack="{{ font.css_stack }}" data-available="{{ font.available|yesno:'true,false' }}" data-availability-known="{{ font.availability_known|yesno:'true,false' }}" data-fallback="{{ font.actual_fallback|default:'' }}" {% if font.id == pdf_settings.font_id %}selected{% endif %}>{{ font.display_name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div><div><label for="pdf-font-size">Schriftgröße</label><select id="pdf-font-size" name="font_size">{% for size in pdf_font_sizes %}<option value="{{ size }}" {% if size == pdf_settings.font_size %}selected{% endif %}>{{ size }} pt</option>{% endfor %}</select></div></div>
+<label class="pd-pdf-toggle"><input id="pdf-hyphenation" type="checkbox" {% if pdf_settings.hyphenation %}checked{% endif %}> Automatische Silbentrennung</label><p id="pdf-font-status" class="pd-note" aria-live="polite"></p><button id="pdf-settings-reset" type="button" class="pd-btn">Standardeinstellungen wiederherstellen</button><div class="pd-pdf-preview"><h3>Schriftvorschau</h3><p id="pdf-preview-text" lang="de">Die Planung und Durchführung von Infrastrukturprojekten erfolgt unter Berücksichtigung der technischen und wirtschaftlichen Anforderungen.</p><p class="pd-note">Die Vorschau ist browserabhängig und kann von der serverseitigen PDF-Darstellung abweichen.</p></div></section>
+{% if project.captions %}<section class="pd-card"><h2>Bildbeschreibungen</h2><ol class="pd-captions-list">{% for caption in project.captions|split_lines %}<li>{{ caption }}</li>{% endfor %}</ol></section>{% endif %}
+</aside></div><footer class="pd-footer">Kocks Ingenieure · Projektarbeitsbereich <a href="{% url 'project_list' %}">Alle Projekte</a></footer>
+<dialog class="pd-lightbox" id="lightboxModal" aria-label="Projektbild"><button type="button" class="pd-lightbox-close" aria-label="Schließen">×</button><img id="lightboxImage" alt="Projektbild"></dialog>
 </div>
-
-<script>
-function openLightbox(imgElement) {
-    const modal = document.getElementById('lightboxModal');
-    const lightboxImage = document.getElementById('lightboxImage');
-    lightboxImage.src = imgElement.src;
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeLightbox() {
-    const modal = document.getElementById('lightboxModal');
-    modal.classList.remove('active');
-    document.body.style.overflow = 'auto';
-}
-
-function closeLightboxOnBackdrop(event) {
-    if (event.target.id === 'lightboxModal') {
-        closeLightbox();
-    }
-}
-
-// Close lightbox with Escape key
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        closeLightbox();
-    }
-});
-</script>
-
+{% endblock %}
+{% block extra_js %}
 <script>
 (() => {
-    const settings = document.querySelector('.pd-pdf-settings');
-    const fontSelect = document.getElementById('pdf-font');
-    const sizeSelect = document.getElementById('pdf-font-size');
-    const hyphenationToggle = document.getElementById('pdf-hyphenation');
-    const preview = document.getElementById('pdf-preview-text');
-    const fontStatus = document.getElementById('pdf-font-status');
-    const viewLink = document.getElementById('pdf-view-link');
-    const exportLink = document.getElementById('pdf-export-link');
-    const resetButton = document.getElementById('pdf-settings-reset');
-
-    if (!settings || !fontSelect || !sizeSelect || !hyphenationToggle || !preview ||
-        !fontStatus || !viewLink || !exportLink || !resetButton) {
-        return;
-    }
-
-    const updatePdfLinks = () => {
-        [viewLink, exportLink].forEach((link) => {
-            const url = new URL(link.href, window.location.href);
-            url.searchParams.set('font', fontSelect.value);
-            url.searchParams.set('font_size', sizeSelect.value);
-            url.searchParams.set('hyphenation', hyphenationToggle.checked ? '1' : '0');
-            link.href = url.toString();
-        });
-    };
-
-    const updatePreview = () => {
-        const selectedFont = fontSelect.selectedOptions[0];
-        preview.style.fontFamily = selectedFont.dataset.fontStack;
-        preview.style.fontSize = `${sizeSelect.value}pt`;
-        preview.style.hyphens = hyphenationToggle.checked ? 'auto' : 'none';
-
-        if (selectedFont.dataset.availabilityKnown !== 'true') {
-            fontStatus.textContent = settings.dataset.availabilityUnknownLabel;
-        } else if (selectedFont.dataset.available === 'true') {
-            fontStatus.textContent = settings.dataset.availableLabel;
-        } else {
-            const fallback = selectedFont.dataset.fallback;
-            fontStatus.textContent = fallback
-                ? `${settings.dataset.fallbackLabel}: ${fallback}`
-                : settings.dataset.fallbackLabel;
-        }
-        updatePdfLinks();
-    };
-
-    fontSelect.addEventListener('change', updatePreview);
-    sizeSelect.addEventListener('change', updatePreview);
-    hyphenationToggle.addEventListener('change', updatePreview);
-    resetButton.addEventListener('click', () => {
-        fontSelect.value = settings.dataset.defaultFont;
-        sizeSelect.value = settings.dataset.defaultSize;
-        hyphenationToggle.checked = settings.dataset.defaultHyphenation === '1';
-        updatePreview();
-    });
-
-    updatePreview();
+ const root = document.querySelector('.pd-shell'); if (!root) return;
+ const tabs = root.querySelectorAll('[data-section]');
+ tabs.forEach(tab => tab.addEventListener('click', () => {
+   tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+   root.querySelectorAll('[data-panel]').forEach(p => {p.hidden = tab.dataset.section !== 'all' && p.dataset.panel !== tab.dataset.section;});
+ }));
+ const modal = root.querySelector('#lightboxModal'), image = root.querySelector('#lightboxImage');
+ root.querySelectorAll('.pd-photo-open').forEach(button => button.addEventListener('click', () => {const img=button.querySelector('img'); image.src=img.src; image.alt=img.alt; modal.showModal();}));
+ modal.querySelector('button').addEventListener('click', () => modal.close());
+ modal.addEventListener('click', e => {if(e.target===modal) modal.close();});
+ const settings=root.querySelector('.pd-pdf-settings'), font=root.querySelector('#pdf-font'), size=root.querySelector('#pdf-font-size'), hyphen=root.querySelector('#pdf-hyphenation'), preview=root.querySelector('#pdf-preview-text'), status=root.querySelector('#pdf-font-status');
+ function update(){
+   const selected=font.selectedOptions[0]; if(!selected || !size.value) return;
+   preview.style.fontFamily=selected.dataset.fontStack; preview.style.fontSize=size.value+'pt'; preview.style.hyphens=hyphen.checked?'auto':'none';
+   status.textContent=selected.dataset.availabilityKnown!=='true'?settings.dataset.availabilityUnknownLabel:selected.dataset.available==='true'?settings.dataset.availableLabel:settings.dataset.fallbackLabel+(selected.dataset.fallback?': '+selected.dataset.fallback:'');
+   ['#pdf-view-link','#pdf-export-link'].forEach(id=>{const link=root.querySelector(id), url=new URL(link.href,location.href);url.searchParams.set('font',font.value);url.searchParams.set('font_size',size.value);url.searchParams.set('hyphenation',hyphen.checked?'1':'0');link.href=url.href;});
+ }
+ [font,size,hyphen].forEach(el=>el.addEventListener('change',update));
+ root.querySelector('#pdf-settings-reset').addEventListener('click',()=>{if(Array.from(font.options).some(o=>o.value===settings.dataset.defaultFont))font.value=settings.dataset.defaultFont;if(Array.from(size.options).some(o=>o.value===settings.dataset.defaultSize))size.value=settings.dataset.defaultSize;hyphen.checked=settings.dataset.defaultHyphenation==='1';update();});update();
 })();
 </script>
-
 {% endblock %}
