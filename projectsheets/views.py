@@ -329,23 +329,82 @@ def dashboard(request):
         raise PermissionDenied(
             "You don't have access to the dashboard."
         )
-    
+
+    now = timezone.now()
+    period_days = {
+        "30d": 30,
+        "3m": 90,
+        "12m": 365,
+    }
+    selected_period = request.GET.get("period", "all")
+    if selected_period not in {"all", *period_days}:
+        selected_period = "all"
+
+    language_names = {code: name for code, name in ProjectSheet.LANGUAGE_CHOICES}
+    available_countries = list(
+        ProjectSheet.objects.exclude(country="")
+        .values_list("country", flat=True)
+        .distinct()
+        .order_by("country")
+    )
+    selected_country = request.GET.get("country", "all")
+    if selected_country not in available_countries:
+        selected_country = "all"
+
+    selected_language = request.GET.get("language", "all")
+    if selected_language not in language_names:
+        selected_language = "all"
+
+    dashboard_projects = ProjectSheet.objects.all()
+    if selected_period != "all":
+        dashboard_projects = dashboard_projects.filter(
+            created_at__gte=now - timedelta(days=period_days[selected_period])
+        )
+    if selected_country != "all":
+        dashboard_projects = dashboard_projects.filter(country=selected_country)
+    if selected_language != "all":
+        dashboard_projects = dashboard_projects.filter(language=selected_language)
+
     # ===== KPI CARDS =====
-    total_projects = ProjectSheet.objects.count()
-    total_countries = ProjectSheet.objects.values('country').distinct().count()
-    total_images = ProjectImage.objects.count()
-    languages_available = ProjectSheet.objects.values('language').distinct().count()
+    total_projects = dashboard_projects.count()
+    total_countries = dashboard_projects.values('country').distinct().count()
+    total_images = ProjectImage.objects.filter(project__in=dashboard_projects).count()
+    languages_available = dashboard_projects.values('language').distinct().count()
     
     # Projects missing images and descriptions
-    projects_missing_images = ProjectSheet.objects.filter(images__isnull=True).count()
-    projects_missing_descriptions = ProjectSheet.objects.filter(
+    projects_missing_images = dashboard_projects.filter(images__isnull=True).count()
+    projects_missing_descriptions = dashboard_projects.filter(
         Q(task_description__isnull=True) | Q(task_description='') |
         Q(performance_description__isnull=True) | Q(performance_description='')
     ).count()
+    projects_created_this_month = dashboard_projects.filter(
+        created_at__year=now.year,
+        created_at__month=now.month,
+    ).count()
+    projects_updated_recently = dashboard_projects.filter(
+        updated_at__gte=now - timedelta(days=30)
+    ).count()
+    projects_with_descriptions = total_projects - projects_missing_descriptions
+    projects_with_client_info = dashboard_projects.exclude(
+        Q(client_info__isnull=True) | Q(client_info='')
+    ).count()
+    projects_with_images = total_projects - projects_missing_images
+    projects_with_images_percentage = (
+        round(projects_with_images / total_projects * 100, 1)
+        if total_projects else 0
+    )
+    projects_with_descriptions_percentage = (
+        round(projects_with_descriptions / total_projects * 100, 1)
+        if total_projects else 0
+    )
+    projects_with_client_info_percentage = (
+        round(projects_with_client_info / total_projects * 100, 1)
+        if total_projects else 0
+    )
     
     # Calculate averages
     avg_images_per_project = (
-        ProjectSheet.objects.annotate(image_count=Count('images'))
+        dashboard_projects.annotate(image_count=Count('images'))
         .aggregate(avg=Avg('image_count'))['avg'] or 0
     )
     avg_images_per_project = round(float(avg_images_per_project), 2)
@@ -355,13 +414,13 @@ def dashboard(request):
     quality_passes = (
         (total_projects - projects_missing_images) +
         (total_projects - projects_missing_descriptions) +
-        (ProjectSheet.objects.filter(client_info__isnull=False).exclude(client_info='').count())
+        projects_with_client_info
     )
     data_quality_score = int((quality_passes / total_quality_checks * 100)) if total_quality_checks > 0 else 0
     
     # ===== PROJECTS BY COUNTRY =====
     projects_by_country = (
-        ProjectSheet.objects.values('country')
+        dashboard_projects.values('country')
         .annotate(count=Count('id'))
         .order_by('-count')[:10]
     )
@@ -369,16 +428,15 @@ def dashboard(request):
     
     # ===== LANGUAGE DISTRIBUTION =====
     language_dist = (
-        ProjectSheet.objects.values('language')
+        dashboard_projects.values('language')
         .annotate(count=Count('id'))
         .order_by('-count')
     )
     language_dist_list = list(language_dist)
-    language_names = {code: name for code, name in ProjectSheet.LANGUAGE_CHOICES}
     
     # ===== PROJECTS BY YEAR =====
     projects_by_year = (
-        ProjectSheet.objects.annotate(year=ExtractYear('date_from'))
+        dashboard_projects.annotate(year=ExtractYear('date_from'))
         .values('year')
         .annotate(count=Count('id'))
         .order_by('year')
@@ -387,7 +445,7 @@ def dashboard(request):
     
     # ===== REVENUE BY YEAR (in Euros) =====
     # Parse fee_kocks field and group by year
-    all_projects_with_year = ProjectSheet.objects.annotate(
+    all_projects_with_year = dashboard_projects.annotate(
         year=ExtractYear('date_from')
     ).values('year', 'fee_kocks').order_by('year')
     
@@ -437,7 +495,7 @@ def dashboard(request):
     
     # ===== LATEST PROJECTS TABLE (Top 10) =====
     latest_projects = (
-        ProjectSheet.objects.annotate(
+        dashboard_projects.annotate(
             image_count=Count('images'),
             has_description=Case(
                 When(
@@ -449,24 +507,24 @@ def dashboard(request):
                 output_field=IntegerField()
             )
         )
-        .order_by('-created_at')[:10]
+        .order_by('-updated_at')[:10]
     )
     
     # ===== DATA QUALITY PANEL =====
     projects_missing_images_list = (
-        ProjectSheet.objects.filter(images__isnull=True)
+        dashboard_projects.filter(images__isnull=True)
         .values_list('project_number', 'project_title', 'country')[:5]
     )
     
     projects_missing_descriptions_list = (
-        ProjectSheet.objects.filter(
+        dashboard_projects.filter(
             Q(task_description__isnull=True) | Q(task_description='')
         )
         .values_list('project_number', 'project_title')[:5]
     )
     
     projects_missing_client_info = (
-        ProjectSheet.objects.filter(
+        dashboard_projects.filter(
             Q(client_info__isnull=True) | Q(client_info='')
         )
         .values_list('project_number', 'project_title')[:5]
@@ -474,7 +532,7 @@ def dashboard(request):
     
     # ===== TOP 10 COUNTRIES (by project count) =====
     top_countries = (
-        ProjectSheet.objects.values('country')
+        dashboard_projects.values('country')
         .annotate(count=Count('id'))
         .order_by('-count')[:10]
     )
@@ -482,7 +540,7 @@ def dashboard(request):
     
     # ===== TOP 10 CLIENTS =====
     top_clients = (
-        ProjectSheet.objects.values('client_info')
+        dashboard_projects.values('client_info')
         .filter(client_info__isnull=False)
         .exclude(client_info='')
         .annotate(count=Count('id'))
@@ -491,9 +549,9 @@ def dashboard(request):
     top_clients_list = list(top_clients)
     
     # ===== PROJECTS CREATED PER MONTH (Last 12 months) =====
-    months_ago = timezone.now() - timedelta(days=365)
+    months_ago = now - timedelta(days=365)
     projects_per_month = (
-        ProjectSheet.objects.filter(created_at__gte=months_ago)
+        dashboard_projects.filter(created_at__gte=months_ago)
         .annotate(month=TruncMonth('created_at'))
         .values('month')
         .annotate(count=Count('id'))
@@ -509,23 +567,23 @@ def dashboard(request):
     
     # ===== PROJECTS BY LANGUAGE DETAILED =====
     projects_by_language = (
-        ProjectSheet.objects.values('language')
+        dashboard_projects.values('language')
         .annotate(count=Count('id'))
         .order_by('-count')
     )
     projects_by_language_list = list(projects_by_language)
     
     # ===== RECENT ACTIVITY FEED =====
-    recent_activity = ProjectSheet.objects.order_by('-created_at')[:8]
+    recent_activity = dashboard_projects.order_by('-updated_at')[:8]
     
     # ===== WORLD MAP DATA (Country Count) =====
     # Convert country names to codes for Leaflet visualization
     country_data = {}
-    for country in ProjectSheet.objects.values('country').annotate(count=Count('id')).order_by('-count'):
+    for country in dashboard_projects.values('country').annotate(count=Count('id')).order_by('-count'):
         country_name = country['country']
         country_data[country_name] = country['count']
 
-    avg_staff = (ProjectSheet.objects.aggregate(
+    avg_staff = (dashboard_projects.aggregate(
                         avg_staff=Avg('staff_total')
                     )['avg_staff']
                     or 0
@@ -533,7 +591,7 @@ def dashboard(request):
     avg_staff = round(avg_staff)
 
     avg_man_months = (
-    ProjectSheet.objects.aggregate(
+    dashboard_projects.aggregate(
         avg_mm=Avg('man_months_total')
     )['avg_mm']
     or 0
@@ -566,6 +624,14 @@ def dashboard(request):
         "languages_available": languages_available,
         "projects_missing_images": projects_missing_images,
         "projects_missing_descriptions": projects_missing_descriptions,
+        "projects_created_this_month": projects_created_this_month,
+        "projects_updated_recently": projects_updated_recently,
+        "projects_with_images": projects_with_images,
+        "projects_with_images_percentage": projects_with_images_percentage,
+        "projects_with_descriptions": projects_with_descriptions,
+        "projects_with_descriptions_percentage": projects_with_descriptions_percentage,
+        "projects_with_client_info": projects_with_client_info,
+        "projects_with_client_info_percentage": projects_with_client_info_percentage,
         "avg_images_per_project": avg_images_per_project,
         "data_quality_score": data_quality_score,
         "avg_staff": avg_staff,
@@ -594,6 +660,10 @@ def dashboard(request):
         "top_clients": top_clients_list,
         "projects_per_month": projects_per_month_list,
         "projects_by_language": projects_by_language_list,
+        "available_countries": available_countries,
+        "selected_period": selected_period,
+        "selected_country": selected_country,
+        "selected_language": selected_language,
         
         # Other
         "recent_activity": recent_activity,
